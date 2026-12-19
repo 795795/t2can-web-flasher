@@ -14,26 +14,63 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare site and download firmware
+      - name: Prepare site and download all firmware versions
         run: |
           mkdir -p site/firmware
           cp index.html site/
+          cp firmware-manifest.json site/
           touch site/.nojekyll
 
-          curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
-            -o site/firmware/t2can-full-16MB.bin \
-            "$(tr -d '\r\n' < firmware-full-url.txt)"
-          test "$(stat -c%s site/firmware/t2can-full-16MB.bin)" = "16777216"
-          echo "54978a49ac7a3e5f253165f04757671ee6cb5c581917f6a98623d0e51b3ddb2a  site/firmware/t2can-full-16MB.bin" | sha256sum -c -
+          python3 - <<'PY'
+          import hashlib, json, pathlib, struct, time, urllib.request, zlib
 
-          curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
-            -o site/firmware/t2can-ota.bin \
-            "$(tr -d '\r\n' < firmware-ota-url.txt)"
-          test "$(stat -c%s site/firmware/t2can-ota.bin)" = "1614800"
-          echo "2637a097920acf8193ffdefc265a9e7a8942b4eaac6e7b0670a3ffdf002e07ad  site/firmware/t2can-ota.bin" | sha256sum -c -
+          root = pathlib.Path('.')
+          site = root / 'site'
+          manifest = json.loads((root / 'firmware-manifest.json').read_text(encoding='utf-8'))
 
-          python3 -c "import struct, zlib; seq=0x7fffffff; head=struct.pack('<I', seq); crc=zlib.crc32(head, 0xffffffff) & 0xffffffff; entry=head+b'\\xff'*20+struct.pack('<I', 0xffffffff)+struct.pack('<I', crc); sector=entry+b'\\xff'*(4096-len(entry)); open('site/firmware/otadata.bin','wb').write(sector+sector)"
-          test "$(stat -c%s site/firmware/otadata.bin)" = "8192"
+          def download(url, dest, expected_size, expected_sha):
+              if dest.exists() and dest.stat().st_size == expected_size:
+                  digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+                  if digest == expected_sha:
+                      return
+              last = None
+              for attempt in range(6):
+                  try:
+                      req = urllib.request.Request(url, headers={'User-Agent': 't2can-web-flasher/1.0'})
+                      with urllib.request.urlopen(req, timeout=120) as resp:
+                          data = resp.read()
+                      if len(data) != expected_size:
+                          raise RuntimeError(f'size mismatch {len(data)} != {expected_size}')
+                      digest = hashlib.sha256(data).hexdigest()
+                      if digest != expected_sha:
+                          raise RuntimeError(f'sha256 mismatch {digest} != {expected_sha}')
+                      dest.parent.mkdir(parents=True, exist_ok=True)
+                      dest.write_bytes(data)
+                      print(f'OK {dest} {len(data)} bytes {digest[:12]}')
+                      return
+                  except Exception as exc:
+                      last = exc
+                      print(f'retry {attempt + 1}/6 {url}: {exc}')
+                      time.sleep(2 + attempt * 2)
+              raise SystemExit(f'failed to download {url}: {last}')
+
+          for version in manifest['versions']:
+              for kind in ('ota', 'full'):
+                  item = version[kind]
+                  dest = site / item['path']
+                  download(item['url'], dest, int(item['size']), item['sha256'])
+
+          seq = 0x7fffffff
+          head = struct.pack('<I', seq)
+          crc = zlib.crc32(head, 0xffffffff) & 0xffffffff
+          entry = head + b'\xff' * 20 + struct.pack('<I', 0xffffffff) + struct.pack('<I', crc)
+          sector = entry + b'\xff' * (4096 - len(entry))
+          otadata = site / manifest['otadata']['path']
+          otadata.parent.mkdir(parents=True, exist_ok=True)
+          otadata.write_bytes(sector + sector)
+          assert otadata.stat().st_size == int(manifest['otadata']['size']) == 8192
+          print('OK otadata.bin 8192 bytes')
+          PY
 
       - name: Publish static site to gh-pages
         uses: peaceiris/actions-gh-pages@v4
