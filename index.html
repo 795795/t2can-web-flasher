@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>T2CAN 固件网页烧录</title>
+<script type="module" src="https://fastly.jsdelivr.net/npm/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root {
+    --bg: #0a0f1c;
+    --card: #111827;
+    --card-2: #0f172a;
+    --line: #263244;
+    --text: #eef4ff;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(56, 189, 248, .16), transparent 65%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 44px 0 64px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .08em;
+    border: 1px solid rgba(56, 189, 248, .35);
+    background: rgba(56, 189, 248, .08);
+    padding: 5px 11px; border-radius: 999px;
+  }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 18px 0 8px; letter-spacing: -.02em; }
+  .lead { color: var(--muted); font-size: 16px; margin: 0 0 26px; }
+  .card {
+    background: linear-gradient(180deg, rgba(17, 24, 39, .96), rgba(15, 23, 42, .96));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, .28);
+  }
+  .flash-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .flash-title { font-size: 18px; font-weight: 700; margin: 0 0 3px; }
+  .flash-sub { color: var(--muted); font-size: 13px; margin: 0; }
+  .flash-btn {
+    appearance: none; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #04130a; font-weight: 800; font-size: 16px;
+    padding: 13px 26px; border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(34, 197, 94, .22);
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .flash-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .flash-btn:active { transform: translateY(0); }
+  esp-web-install-button { --esp-tools-button-color: #22c55e; }
+  .hint { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .kv {
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; background: rgba(2, 6, 23, .34);
+  }
+  .kv .k { color: var(--muted); font-size: 12px; display: block; }
+  .kv .v { font-size: 14px; font-weight: 700; word-break: break-word; }
+  .notice {
+    margin-top: 16px; border-radius: 12px; padding: 12px 14px; font-size: 13px;
+    border: 1px solid rgba(245, 158, 11, .35); background: rgba(245, 158, 11, .08); color: #fde68a;
+  }
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  ol, ul { margin: 0; padding-left: 22px; color: #cbd5e1; }
+  li + li { margin-top: 7px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: #bae6fd; background: rgba(56, 189, 248, .09);
+    padding: 2px 6px; border-radius: 5px;
+  }
+  .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #7dd3fc; word-break: break-all; }
+  details { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: rgba(2, 6, 23, .25); }
+  summary { cursor: pointer; color: #cbd5e1; font-size: 14px; }
+  footer { color: #64748b; font-size: 12px; margin-top: 30px; text-align: center; }
+  @media (max-width: 560px) {
+    .wrap { padding-top: 30px; }
+    .grid { grid-template-columns: 1fr; }
+    .flash-row { align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="eyebrow">T2CAN · ESP32-S3 · WEB FLASHER</span>
+  <h1>T2CAN 固件网页烧录</h1>
+  <p class="lead">不用装 Arduino、不用装 esptool。用 Chrome 或 Edge 打开本页，插上 USB 数据线即可烧录 Apple 风格中文版固件。</p>
+
+  <div class="card">
+    <div class="flash-row">
+      <div>
+        <p class="flash-title">T2CAN 中文 Apple UI</p>
+        <p class="flash-sub">v3.30.5-p4tlssc2 · ESP32-S3 · 16MB 整刷</p>
+      </div>
+      <esp-web-install-button manifest="manifest.json">
+        <button slot="activate" class="flash-btn">连接设备并烧录</button>
+        <span slot="unsupported">当前浏览器不支持网页串口，请用电脑版 Chrome 或 Edge。</span>
+        <span slot="not-allowed">请通过 https:// 网页打开本页（GitHub Pages），不能直接双击本地 HTML。</span>
+      </esp-web-install-button>
+    </div>
+
+    <p class="hint">点击后浏览器会弹出串口列表，选择开发板对应的 COM 口（Windows）或 /dev/cu.usbmodem*（macOS）。</p>
+
+    <div class="grid">
+      <div class="kv"><span class="k">固件版本</span><span class="v">v3.30.5-p4tlssc2 · 简体中文</span></div>
+      <div class="kv"><span class="k">目标芯片</span><span class="v">ESP32-S3</span></div>
+      <div class="kv"><span class="k">烧录方式</span><span class="v">整片擦除 + 0x0 整刷</span></div>
+      <div class="kv"><span class="k">烧录镜像</span><span class="v">t2can-web.bin · 1.6 MB</span></div>
+    </div>
+
+    <div class="notice">
+      <b>注意：</b>烧录会清空板子上的 Wi‑Fi、NVS 和车辆配置，请先确认可以恢复。只适用于 ESP32-S3‑N16R8 / LilyGo T‑2CAN 这类 16MB 板子，不要烧到 ESP32 或 5V MCP2515 模块上。
+    </div>
+
+    <details>
+      <summary>镜像 SHA‑256 校验值</summary>
+      <p class="hash">0c0ccdba65095ea5f464f2ec90049af38a6dd968ea9fd8a1d9f007f68f3badfe</p>
+    </details>
+  </div>
+
+  <h2>烧录步骤</h2>
+  <ol>
+    <li>用电脑版 <b>Chrome / Edge</b> 打开本页（Safari、Firefox 不支持 Web Serial）。</li>
+    <li>用带数据传输的 USB‑C 线连接开发板和电脑。若电脑没识别串口：按住 <b>BOOT</b>，点一下 <b>RST</b>，松开 BOOT，再刷新本页。</li>
+    <li>点击“连接设备并烧录”，选择对应串口。</li>
+    <li>弹窗提示清除设备数据时选择清除，等待进度条走完，不要拔线。</li>
+    <li>烧录完成后设备会自动重启；首次启动可能需要十几秒。</li>
+  </ol>
+
+  <h2>常见问题</h2>
+  <ul>
+    <li><b>按钮点不动 / 没弹窗：</b>确认不是本地文件打开，必须通过 HTTPS 访问；并换 Chrome/Edge。</li>
+    <li><b>找不到串口：</b>检查是不是只能充电的线，或按住 BOOT + 点 RST 进入下载模式。</li>
+    <li><b>烧录中途失败：</b>关闭占用串口的程序（Arduino IDE、串口助手、esptool），重新插线后再试。</li>
+  </ul>
+
+  <footer>本页面由 esp-web-tools 提供网页烧录能力 · 固件仅用于对应硬件</footer>
+</div>
+</body>
+</html>
