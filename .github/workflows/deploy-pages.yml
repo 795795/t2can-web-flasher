@@ -17,13 +17,19 @@ jobs:
       - name: Prepare site and download firmware
         run: |
           mkdir -p site/firmware
-          cp index.html manifest.json site/
+          cp index.html manifest.json manifest-full.json site/
           touch site/.nojekyll
           curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
             -o site/firmware/t2can-web.bin \
             "$(tr -d '\r\n' < firmware-url.txt)"
           test "$(stat -c%s site/firmware/t2can-web.bin)" = "1683456"
           echo "0c0ccdba65095ea5f464f2ec90049af38a6dd968ea9fd8a1d9f007f68f3badfe  site/firmware/t2can-web.bin" | sha256sum -c -
+
+          curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
+            -o site/firmware/t2can-full-16MB.bin \
+            "$(tr -d '\r\n' < firmware-full-url.txt)"
+          test "$(stat -c%s site/firmware/t2can-full-16MB.bin)" = "16777216"
+          echo "54978a49ac7a3e5f253165f04757671ee6cb5c581917f6a98623d0e51b3ddb2a  site/firmware/t2can-full-16MB.bin" | sha256sum -c -
 
       - name: Publish static site to gh-pages
         uses: peaceiris/actions-gh-pages@v4
