@@ -4,81 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>中文苹果界面固件网页烧录</title>
+<title>T2CAN 固件网页烧录</title>
 <style>
   :root {
     --bg: #0a0f1c;
+    --card: #111827;
+    --panel: rgba(2, 6, 23, .34);
     --line: #263244;
+    --line-strong: #34445d;
     --text: #eef4ff;
+    --soft: #cbd5e1;
     --muted: #94a3b8;
     --accent: #38bdf8;
     --green: #22c55e;
+    --amber: #f59e0b;
     --red: #f87171;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     min-height: 100vh;
     background:
-      radial-gradient(900px 500px at 50% -10%, rgba(56, 189, 248, .16), transparent 65%),
+      radial-gradient(900px 520px at 50% -10%, rgba(56, 189, 248, .16), transparent 65%),
       var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     line-height: 1.65;
   }
-  .wrap { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 44px 0 64px; }
+  .wrap { width: min(840px, calc(100% - 28px)); margin: 0 auto; padding: 36px 0 64px; }
   .eyebrow {
     display: inline-flex; align-items: center;
-    color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .08em;
+    color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .06em;
     border: 1px solid rgba(56, 189, 248, .35);
     background: rgba(56, 189, 248, .08);
     padding: 5px 11px; border-radius: 999px;
   }
-  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 18px 0 8px; letter-spacing: -.02em; }
-  .lead { color: var(--muted); font-size: 16px; margin: 0 0 26px; }
+  h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.2; margin: 16px 0 8px; letter-spacing: -.02em; }
+  .lead { color: var(--muted); font-size: 15px; margin: 0 0 24px; }
   .card {
-    background: linear-gradient(180deg, rgba(17, 24, 39, .96), rgba(15, 23, 42, .96));
+    background: linear-gradient(180deg, rgba(17, 24, 39, .97), rgba(15, 23, 42, .97));
     border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 22px;
+    border-radius: 20px;
+    padding: 20px;
     box-shadow: 0 18px 55px rgba(0, 0, 0, .28);
   }
-  .flash-title { font-size: 18px; font-weight: 700; margin: 0 0 3px; }
-  .flash-sub { color: var(--muted); font-size: 13px; margin: 0; }
-  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 20px; }
-  .tab {
-    appearance: none; cursor: pointer; border: 1px solid var(--line);
-    background: rgba(2, 6, 23, .34); color: #cbd5e1;
-    border-radius: 12px; padding: 12px 10px; font-size: 15px; font-weight: 700;
+  .step-head { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+  .step-num {
+    width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto;
+    display: grid; place-items: center;
+    background: rgba(56, 189, 248, .14); color: #7dd3fc;
+    font-size: 13px; font-weight: 800;
   }
-  .tab.active { color: #04130a; border-color: transparent; background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
-  .mode-panel {
-    margin-top: 14px; border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px; background: rgba(2, 6, 23, .28);
+  .step-title { font-size: 17px; font-weight: 750; margin: 0; }
+  .step-sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+
+  .version-list { display: grid; gap: 11px; }
+  .version-card {
+    position: relative; cursor: pointer;
+    border: 1.5px solid var(--line); border-radius: 16px;
+    background: var(--panel); padding: 14px 15px 13px;
+    transition: border-color .18s, background .18s, transform .12s;
+    outline: none;
   }
-  .hidden { display: none; }
-  .badge {
-    display: inline-block; font-size: 12px; font-weight: 700; color: #bae6fd;
-    background: rgba(56, 189, 248, .12); border: 1px solid rgba(56, 189, 248, .3);
-    border-radius: 999px; padding: 2px 10px; margin-bottom: 10px;
+  .version-card:hover { border-color: var(--line-strong); }
+  .version-card:active { transform: scale(.995); }
+  .version-card:focus-visible { box-shadow: 0 0 0 3px rgba(56, 189, 248, .25); }
+  .version-card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(56, 189, 248, .12), rgba(2, 6, 23, .38));
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, .25) inset;
   }
-  .mode-panel p { margin: 0 0 8px; color: #cbd5e1; font-size: 14px; }
-  .file-line { color: var(--muted) !important; font-size: 13px !important; }
+  .v-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .v-radio {
+    width: 18px; height: 18px; border-radius: 50%; margin-top: 3px; flex: 0 0 auto;
+    border: 1.5px solid #475569; display: grid; place-items: center;
+  }
+  .version-card.selected .v-radio { border-color: var(--accent); background: var(--accent); }
+  .version-card.selected .v-radio::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #04131f; }
+  .v-title-wrap { flex: 1 1 190px; min-width: 0; }
+  .v-title { font-size: 16px; font-weight: 750; line-height: 1.35; }
+  .v-code { font-size: 11.5px; color: #7dd3fc; margin-top: 2px; word-break: break-word; }
+  .v-tag {
+    display: inline-block; font-size: 11px; font-weight: 700; white-space: nowrap;
+    padding: 2px 9px; border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, .3); background: rgba(56, 189, 248, .12); color: #bae6fd;
+  }
+  .v-tag.recommend { border-color: rgba(34, 197, 94, .4); background: rgba(34, 197, 94, .14); color: #bbf7d0; }
+  .v-tag.amber { border-color: rgba(245, 158, 11, .4); background: rgba(245, 158, 11, .12); color: #fde68a; }
+  .v-summary { margin: 8px 0 0 28px; color: var(--soft); font-size: 13.5px; }
+  .v-updates { margin: 7px 0 0 28px; padding-left: 18px; color: #aebdd0; font-size: 12.5px; }
+  .v-updates li + li { margin-top: 3px; }
+  .v-note {
+    margin: 9px 0 0 28px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(56, 189, 248, .08); border: 1px solid rgba(56, 189, 248, .2);
+    color: #bae6fd; font-size: 12px;
+  }
+  .v-note.amber { background: rgba(245, 158, 11, .08); border-color: rgba(245, 158, 11, .28); color: #fde68a; }
+
+  .card + .card { margin-top: 16px; }
+  .selected-line {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    background: rgba(2, 6, 23, .28); margin-bottom: 13px; font-size: 13px;
+  }
+  .selected-line b { color: #7dd3fc; }
+  .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mode-box {
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+    background: var(--panel); display: flex; flex-direction: column;
+  }
+  .mode-box.recommended { border-color: rgba(56, 189, 248, .38); background: linear-gradient(180deg, rgba(56, 189, 248, .07), rgba(2, 6, 23, .3)); }
+  .mode-badge {
+    display: inline-block; align-self: flex-start; font-size: 11.5px; font-weight: 700;
+    color: #bae6fd; background: rgba(56, 189, 248, .12); border: 1px solid rgba(56, 189, 248, .3);
+    border-radius: 999px; padding: 2px 10px; margin-bottom: 9px;
+  }
+  .mode-badge.amber { color: #fde68a; background: rgba(245, 158, 11, .1); border-color: rgba(245, 158, 11, .32); }
+  .mode-name { font-size: 17px; font-weight: 750; margin: 0 0 5px; }
+  .mode-desc { color: var(--soft); font-size: 13px; margin: 0 0 10px; }
+  .file-line { color: var(--muted); font-size: 12px; margin: 0 0 12px; word-break: break-word; }
+  .file-line b { color: #cbd5e1; font-weight: 600; }
   .flash-btn {
-    appearance: none; border: 0; cursor: pointer;
+    appearance: none; border: 0; cursor: pointer; width: 100%;
     background: linear-gradient(135deg, #22c55e, #16a34a);
-    color: #04130a; font-weight: 800; font-size: 16px;
-    padding: 13px 26px; border-radius: 12px; margin-top: 6px;
-    box-shadow: 0 10px 24px rgba(34, 197, 94, .22);
+    color: #04130a; font-weight: 800; font-size: 15px;
+    padding: 12px 14px; border-radius: 12px; margin-top: auto;
+    box-shadow: 0 10px 24px rgba(34, 197, 94, .2);
     transition: transform .15s ease, filter .15s ease;
   }
   .flash-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
   .flash-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .flash-btn.amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f1300; box-shadow: 0 10px 24px rgba(245, 158, 11, .18); }
+
   .status-box {
-    margin-top: 16px; border: 1px solid var(--line); border-radius: 12px;
+    margin-top: 15px; border: 1px solid var(--line); border-radius: 12px;
     padding: 12px 14px; background: rgba(2, 6, 23, .34);
   }
-  .status-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: #cbd5e1; }
+  .status-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--soft); }
   .bar { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 9px; }
   .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width .2s ease; }
   .status-box.error { border-color: rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .08); }
@@ -89,106 +152,117 @@
     margin-top: 14px; border-radius: 12px; padding: 12px 14px; font-size: 13px;
     border: 1px solid rgba(245, 158, 11, .35); background: rgba(245, 158, 11, .08); color: #fde68a;
   }
-  h2 { font-size: 17px; margin: 28px 0 10px; }
-  ol, ul { margin: 0; padding-left: 22px; color: #cbd5e1; }
-  li + li { margin-top: 7px; }
-  .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .download-box {
-    border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px;
-    background: rgba(2, 6, 23, .28);
+
+  h2 { font-size: 18px; margin: 30px 0 10px; }
+  .section-sub { color: var(--muted); font-size: 13px; margin: -4px 0 12px; }
+  ol, ul { margin: 0; padding-left: 22px; color: var(--soft); }
+  li + li { margin-top: 6px; }
+
+  .download-list { display: grid; gap: 10px; }
+  .download-row {
+    border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px;
+    background: var(--panel);
   }
-  .download-box .full-title { font-size: 15px; font-weight: 700; display: block; }
-  .download-box .full-sub { color: var(--muted); font-size: 12px; display: block; margin: 3px 0 10px; }
+  .dl-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
+  .dl-title { font-size: 14.5px; font-weight: 700; }
+  .dl-code { color: var(--muted); font-size: 11.5px; }
+  .dl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
   .download-btn {
-    display: inline-block; text-decoration: none;
-    color: #dbeafe; font-size: 13px; font-weight: 700;
-    border: 1px solid rgba(56, 189, 248, .45); background: rgba(56, 189, 248, .1);
-    padding: 8px 13px; border-radius: 9px;
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    color: #dbeafe; font-size: 12.5px; font-weight: 650;
+    border: 1px solid rgba(56, 189, 248, .42); background: rgba(56, 189, 248, .1);
+    padding: 7px 11px; border-radius: 9px;
   }
+  .download-btn.full { border-color: rgba(245, 158, 11, .42); background: rgba(245, 158, 11, .09); color: #fde68a; }
+  .download-btn small { opacity: .7; font-weight: 500; }
   details { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: rgba(2, 6, 23, .25); }
-  summary { cursor: pointer; color: #cbd5e1; font-size: 14px; }
-  .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #7dd3fc; word-break: break-all; }
+  summary { cursor: pointer; color: var(--soft); font-size: 13.5px; }
+  .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #7dd3fc; word-break: break-all; margin: 8px 0 0; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+  .load-error { color: #fecaca; font-size: 13px; background: rgba(248, 113, 113, .08); border: 1px solid rgba(248, 113, 113, .35); border-radius: 10px; padding: 10px 12px; }
   footer { color: #64748b; font-size: 12px; margin-top: 30px; text-align: center; }
-  @media (max-width: 620px) {
-    .wrap { padding-top: 30px; }
-    .download-grid { grid-template-columns: 1fr; }
+  @media (max-width: 640px) {
+    .wrap { padding-top: 26px; }
+    .card { padding: 16px; border-radius: 18px; }
+    .mode-grid { grid-template-columns: 1fr; }
+    .v-summary, .v-updates, .v-note { margin-left: 0; }
+    .v-radio { display: none; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <span class="eyebrow">中文苹果界面 · 网页烧录工具</span>
-  <h1>固件网页烧录</h1>
-  <p class="lead">用电脑或安卓浏览器打开本页，连上数据线即可烧录。不用安装开发工具，也不用输入命令。</p>
+  <span class="eyebrow">多版本可选 · 在线升级 / 整板整刷</span>
+  <h1>T2CAN 固件网页烧录</h1>
+  <p class="lead">先选要刷的固件版本，再选烧录方式。每个版本都写清楚了更新内容；不用安装开发工具，也不用输入命令。</p>
 
   <div class="card">
-    <p class="flash-title">中文苹果界面固件</p>
-    <p class="flash-sub">3.30.5 第2版 · 简体中文 · 适用于十六兆字节开发板</p>
-
-    <div class="tabs" role="tablist" aria-label="烧录方式">
-      <button id="tabFull" class="tab active" role="tab" aria-selected="true">整板整刷</button>
-      <button id="tabOta" class="tab" role="tab" aria-selected="false">在线升级</button>
+    <div class="step-head"><span class="step-num">1</span><h2 class="step-title">选择固件版本</h2></div>
+    <p class="step-sub">各版本是并列关系，按需要选一个即可；不确定选哪个，推荐先用“苹果界面 · 车辆配置修复版”。</p>
+    <div id="versionList" class="version-list" role="radiogroup" aria-label="固件版本">
+      <div class="empty">正在读取固件版本列表…</div>
     </div>
+  </div>
 
-    <div id="panelFull" class="mode-panel">
-      <span class="badge">新板或恢复用</span>
-      <p>写入完整的十六兆字节整板镜像，包含引导程序、分区表和全部固件区。会清空板子上的原有数据，速度较慢。</p>
-      <p class="file-line">整板整刷包：完整十六兆字节</p>
-      <button id="btnFull" class="flash-btn">选择端口并整板整刷</button>
-    </div>
+  <div class="card">
+    <div class="step-head"><span class="step-num">2</span><h2 class="step-title">选择烧录方式</h2></div>
+    <div class="selected-line"><span>当前已选版本：<b id="selectedName">—</b></span><span id="selectedCode"></span></div>
 
-    <div id="panelOta" class="mode-panel hidden">
-      <span class="badge">已刷过本固件的板子</span>
-      <p>只替换应用固件和启动选择区，保留引导程序和分区表，速度更快。空白板或首次烧录请用整板整刷。</p>
-      <p class="file-line">在线升级包：约一点六兆字节</p>
-      <button id="btnOta" class="flash-btn">选择端口并在线升级</button>
+    <div class="mode-grid">
+      <div class="mode-box recommended">
+        <span class="mode-badge">推荐 · 已刷过旧固件的板子</span>
+        <p class="mode-name">在线升级</p>
+        <p class="mode-desc">只替换应用固件和启动选择区，保留引导程序、分区表、无线网络和大部分配置，速度更快。</p>
+        <p class="file-line"><b>升级包：</b><span id="otaFile">—</span></p>
+        <button id="btnOta" class="flash-btn" type="button">选择端口并在线升级</button>
+      </div>
+
+      <div class="mode-box">
+        <span class="mode-badge amber">新板 · 救砖 · 彻底恢复</span>
+        <p class="mode-name">整板整刷</p>
+        <p class="mode-desc">写入完整的十六兆字节镜像，包含引导程序、分区表和全部固件区。会清空板子上的配置、无线网络和车型设置，刷完需要重新配置。</p>
+        <p class="file-line"><b>整刷包：</b><span id="fullFile">—</span></p>
+        <button id="btnFull" class="flash-btn amber" type="button">选择端口并整板整刷</button>
+      </div>
     </div>
 
     <div id="statusBox" class="status-box" aria-live="polite">
-      <div class="status-line"><span id="statusText">准备就绪</span><span id="percentText"></span></div>
+      <div class="status-line"><span id="statusText">准备就绪，请先选择固件版本</span><span id="percentText"></span></div>
       <div class="bar"><div id="barFill" class="bar-fill"></div></div>
     </div>
 
     <div class="notice">
-      <b>注意：</b>整板整刷会清空板子上的无线网络和配置区；在线升级会保留配置区，但只适用于已经刷过本固件的板子。只适用于十六兆字节闪存的三代开发板，不要烧到旧款芯片或独立总线模块上。
+      <b>注意：</b>两种烧录方式都只适用于十六兆字节闪存的 T2CAN 主板。在线升级适用于之前已经刷过本系列固件的板子；空白板、第一次烧录或页面异常需要彻底恢复时，请用整板整刷。整板整刷会清空配置区。
     </div>
   </div>
 
-  <h2>单独下载固件包</h2>
-  <div class="download-grid">
-    <div class="download-box">
-      <span class="full-title">整板整刷包</span>
-      <span class="full-sub">完整十六兆字节，用于手动整板烧录或备份。</span>
-      <a class="download-btn" href="firmware/t2can-full-16MB.bin" download="整板整刷-十六兆字节.bin">下载整板整刷包</a>
-    </div>
-    <div class="download-box">
-      <span class="full-title">在线升级包</span>
-      <span class="full-sub">应用固件，约一点六兆字节，用于设备内在线升级或网页在线升级。</span>
-      <a class="download-btn" href="firmware/t2can-ota.bin" download="在线升级包.bin">下载在线升级包</a>
-    </div>
+  <h2>单独下载固件文件</h2>
+  <p class="section-sub">每个版本的在线升级包和十六兆整刷包分开列出，可以手动下载备用。</p>
+  <div id="downloadList" class="download-list">
+    <div class="empty">正在读取固件文件列表…</div>
   </div>
 
   <details>
-    <summary>文件校验值</summary>
-    <p class="hash">整板整刷包：54978a49ac7a3e5f253165f04757671ee6cb5c581917f6a98623d0e51b3ddb2a</p>
-    <p class="hash">在线升级包：2637a097920acf8193ffdefc265a9e7a8942b4eaac6e7b0670a3ffdf002e07ad</p>
+    <summary>当前选中版本的文件校验值</summary>
+    <div id="hashList"><p class="hash">请先选择固件版本。</p></div>
   </details>
 
   <h2>网页烧录步骤</h2>
   <ol>
-    <li>用支持网页串口的浏览器打开本页（电脑版谷歌浏览器、微软浏览器，或支持外接数据线的安卓浏览器）。</li>
-    <li>用能传数据的线连接开发板和电脑或手机。如果认不到设备：按住启动键，点一下复位键，松开启动键，再刷新本页。</li>
-    <li>选择“整板整刷”或“在线升级”，点击对应按钮。</li>
+    <li>用支持网页串口的浏览器打开本页：电脑版谷歌浏览器、微软浏览器，或支持外接数据线的安卓浏览器。</li>
+    <li>在“选择固件版本”里点选要刷的版本，再在“选择烧录方式”里点“在线升级”或“整板整刷”按钮。</li>
+    <li>用能传数据的线连接 T2CAN 和电脑或手机。如果认不到设备：按住启动键，点一下复位键，松开启动键，再刷新本页。</li>
     <li>在弹窗里选择设备串口；如果点取消，本页会提示“未选择串口，烧录已取消”，不会弹出英文提示。</li>
-    <li>等待写入完成，不要拔线。整板整刷写入内容较多，耗时会比在线升级长。</li>
+    <li>等待写入完成，不要拔线。整板整刷写入内容较多，耗时会比在线升级长；完成后设备会自动重启。</li>
   </ol>
 
   <h2>常见问题</h2>
   <ul>
+    <li><b>在线升级和整板整刷怎么选：</b>已经正常用过旧版固件、只想换新版本时选“在线升级”，速度快且保留设置；空白板、新板、刷坏打不开或想彻底清空重来时选“整板整刷”。</li>
+    <li><b>之前刷了有问题的苹果界面版怎么办：</b>选择“苹果界面 · 车辆配置修复版”的在线升级包即可；升级重启后会弹出车辆配置向导，按提示选择车型和 CAN 连接方式后保存重启，就能恢复主页和设置。</li>
     <li><b>点击后提示不支持：</b>请换电脑版谷歌浏览器或微软浏览器，并确认是通过加密网址打开本页。</li>
     <li><b>找不到串口：</b>检查是不是只能充电的线；或者按住启动键，点一下复位键，松开启动键进入下载模式。</li>
-    <li><b>在线升级能用于空白板吗：</b>不能。空白板或首次烧录请用“整板整刷”。</li>
-    <li><b>烧录中途失败：</b>关闭占用串口的程序，重新插线，再试一次。</li>
+    <li><b>烧录中途失败：</b>关闭占用串口的程序，重新插线，再试一次。若仍失败，改用整板整刷。</li>
   </ul>
 
   <footer>本页使用开源网页烧录组件 · 固件仅用于对应硬件</footer>
@@ -198,28 +272,109 @@
 import { ESPLoader, Transport } from 'https://fastly.jsdelivr.net/npm/esptool-js@0.7.0/bundle.js';
 
 const $ = (id) => document.getElementById(id);
-let currentMode = 'full';
+let versions = [];
+let selectedId = null;
 let busy = false;
 
 const els = {
-  tabFull: $('tabFull'), tabOta: $('tabOta'),
-  panelFull: $('panelFull'), panelOta: $('panelOta'),
-  btnFull: $('btnFull'), btnOta: $('btnOta'),
-  statusBox: $('statusBox'), statusText: $('statusText'),
-  percentText: $('percentText'), barFill: $('barFill'),
+  versionList: $('versionList'),
+  downloadList: $('downloadList'),
+  hashList: $('hashList'),
+  selectedName: $('selectedName'),
+  selectedCode: $('selectedCode'),
+  otaFile: $('otaFile'),
+  fullFile: $('fullFile'),
+  btnOta: $('btnOta'),
+  btnFull: $('btnFull'),
+  statusBox: $('statusBox'),
+  statusText: $('statusText'),
+  percentText: $('percentText'),
+  barFill: $('barFill'),
 };
 
-function switchMode(mode) {
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function formatSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1000000) return (n / 1048576).toFixed(2) + ' 兆';
+  if (n >= 1000) return Math.round(n / 1000) + ' 千字节';
+  return n + ' 字节';
+}
+
+function getSelected() {
+  return versions.find(v => v.id === selectedId) || null;
+}
+
+function tagClass(v) {
+  if (v.tag === '推荐') return 'v-tag recommend';
+  if (v.tag === '尝鲜版' || v.tag === '稳定版') return 'v-tag amber';
+  return 'v-tag';
+}
+
+function renderVersions() {
+  els.versionList.innerHTML = versions.map(v => `
+    <div class="version-card${v.id === selectedId ? ' selected' : ''}" role="radio" tabindex="0" aria-checked="${v.id === selectedId ? 'true' : 'false'}" data-id="${esc(v.id)}">
+      <div class="v-head">
+        <span class="v-radio" aria-hidden="true"></span>
+        <div class="v-title-wrap">
+          <div class="v-title">${esc(v.title)}</div>
+          <div class="v-code">${esc(v.code || '')}</div>
+        </div>
+        <span class="${tagClass(v)}">${esc(v.tag || '')}</span>
+      </div>
+      <div class="v-summary">${esc(v.summary || '')}</div>
+      <ul class="v-updates">${(v.updates || []).map(u => `<li>${esc(u)}</li>`).join('')}</ul>
+      ${v.note ? `<div class="v-note${v.tag === '尝鲜版' ? ' amber' : ''}">${esc(v.note)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function renderDownloads() {
+  els.downloadList.innerHTML = versions.map(v => `
+    <div class="download-row">
+      <div class="dl-head">
+        <span class="dl-title">${esc(v.title)}</span>
+        <span class="dl-code">${esc(v.code || '')}</span>
+      </div>
+      <div class="dl-actions">
+        <a class="download-btn" href="${esc(v.ota.path)}" download="${esc(v.ota.filename)}">在线升级包 <small>${formatSize(v.ota.size)}</small></a>
+        <a class="download-btn full" href="${esc(v.full.path)}" download="${esc(v.full.filename)}">十六兆整板整刷包 <small>${formatSize(v.full.size)}</small></a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSelected() {
+  const v = getSelected();
+  if (!v) return;
+  els.selectedName.textContent = v.title;
+  els.selectedCode.textContent = v.code || '';
+  els.otaFile.textContent = v.ota.filename + ' · ' + formatSize(v.ota.size);
+  els.fullFile.textContent = v.full.filename + ' · ' + formatSize(v.full.size);
+  els.hashList.innerHTML = `
+    <p class="hash">${esc(v.title)} · 在线升级包<br>${esc(v.ota.sha256)}</p>
+    <p class="hash">${esc(v.title)} · 整板整刷包<br>${esc(v.full.sha256)}</p>
+  `;
+  document.querySelectorAll('.version-card').forEach(el => {
+    const on = el.dataset.id === selectedId;
+    el.classList.toggle('selected', on);
+    el.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  if (!busy && els.statusBox.className === 'status-box') {
+    els.statusText.textContent = '已选择「' + v.title + '」，请选择烧录方式';
+  }
+}
+
+function selectVersion(id) {
   if (busy) return;
-  currentMode = mode;
-  const isFull = mode === 'full';
-  els.tabFull.classList.toggle('active', isFull);
-  els.tabOta.classList.toggle('active', !isFull);
-  els.tabFull.setAttribute('aria-selected', String(isFull));
-  els.tabOta.setAttribute('aria-selected', String(!isFull));
-  els.panelFull.classList.toggle('hidden', !isFull);
-  els.panelOta.classList.toggle('hidden', isFull);
-  setStatus('准备就绪', 0);
+  if (!versions.some(v => v.id === id)) return;
+  selectedId = id;
+  renderSelected();
+  setStatus('已选择「' + getSelected().title + '」，请选择烧录方式', 0);
 }
 
 function setStatus(text, percent, kind) {
@@ -232,10 +387,12 @@ function setStatus(text, percent, kind) {
 
 function setBusy(value) {
   busy = value;
-  els.btnFull.disabled = value;
-  els.btnOta.disabled = value;
-  els.tabFull.disabled = value;
-  els.tabOta.disabled = value;
+  els.btnOta.disabled = value || !selectedId;
+  els.btnFull.disabled = value || !selectedId;
+  document.querySelectorAll('.version-card').forEach(el => {
+    el.style.pointerEvents = value ? 'none' : '';
+    el.style.opacity = value ? '.65' : '';
+  });
 }
 
 function isCancelError(err) {
@@ -262,14 +419,18 @@ async function requestPort() {
   throw err;
 }
 
-async function fetchBytes(url) {
+async function fetchBytes(url, label) {
+  setStatus('正在下载' + label + '…', 3);
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error('fetch failed');
+  if (!res.ok) throw new Error('fetch failed: ' + res.status);
   return new Uint8Array(await res.arrayBuffer());
 }
 
 async function startFlash(mode) {
   if (busy) return;
+  const v = getSelected();
+  if (!v) { setStatus('请先选择固件版本。', 0, 'error'); return; }
+  const modeLabel = mode === 'full' ? '整板整刷' : '在线升级';
   setBusy(true);
   let transport = null;
   try {
@@ -288,10 +449,11 @@ async function startFlash(mode) {
     });
 
     await loader.main();
-    setStatus('已连接芯片，正在读取固件文件…', 4);
+    setStatus('已连接芯片，正在准备「' + v.title + '」…', 4);
 
     if (mode === 'full') {
-      const data = await fetchBytes('firmware/t2can-full-16MB.bin');
+      const data = await fetchBytes(v.full.path, '整板整刷包');
+      if (data.length !== v.full.size) throw new Error('固件大小不一致');
       setStatus('正在整片擦除闪存…', 6);
       await loader.writeFlash({
         fileArray: [{ data, address: 0 }],
@@ -302,16 +464,21 @@ async function startFlash(mode) {
         compress: true,
         reportProgress: (_idx, written, total) => {
           const pct = 6 + Math.round((written / total) * 88);
-          setStatus('正在写入整板镜像…', pct);
+          setStatus('正在整板整刷「' + v.title + '」…', pct);
         },
       });
     } else {
       const [ota, boot] = await Promise.all([
-        fetchBytes('firmware/t2can-ota.bin'),
-        fetchBytes('firmware/otadata.bin'),
+        fetchBytes(v.ota.path, '在线升级包'),
+        fetch('firmware/otadata.bin', { cache: 'no-store' }).then(r => {
+          if (!r.ok) throw new Error('fetch otadata failed');
+          return r.arrayBuffer();
+        }).then(buf => new Uint8Array(buf)),
       ]);
+      if (ota.length !== v.ota.size) throw new Error('升级包大小不一致');
+      if (boot.length !== 8192) throw new Error('启动选择区大小不一致');
       const totalBytes = ota.length + boot.length;
-      setStatus('正在写入在线升级包…', 6);
+      setStatus('正在在线升级「' + v.title + '」…', 6);
       await loader.writeFlash({
         fileArray: [
           { data: boot, address: 0xE000 },
@@ -325,14 +492,14 @@ async function startFlash(mode) {
         reportProgress: (idx, written, _totalFile) => {
           const done = (idx === 0 ? 0 : boot.length) + written;
           const pct = 6 + Math.round((done / totalBytes) * 88);
-          setStatus('正在写入在线升级包…', pct);
+          setStatus('正在在线升级「' + v.title + '」…', pct);
         },
       });
     }
 
     setStatus('写入完成，正在重启设备…', 99);
     try { await loader.after(); } catch (_) {}
-    setStatus('烧录完成，设备已经重启。', 100, 'done');
+    setStatus('「' + v.title + '」' + modeLabel + '完成，设备已经重启。', 100, 'done');
   } catch (err) {
     if (isCancelError(err)) {
       setStatus('未选择串口，烧录已取消。', 0, 'error');
@@ -340,6 +507,8 @@ async function startFlash(mode) {
       setStatus('当前浏览器不支持网页烧录，请换电脑版谷歌浏览器或微软浏览器。', 0, 'error');
     } else if (err && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
       setStatus('无法打开串口，可能被其他程序占用。请关闭串口工具后重试。', 0, 'error');
+    } else if (err && /大小不一致/.test(String(err.message || ''))) {
+      setStatus('下载到的固件文件大小不正确，请刷新页面后重试，或直接使用整板整刷。', 0, 'error');
     } else {
       setStatus('烧录失败。请确认数据线能传数据、串口未被占用，并让设备进入下载模式后重试。', 0, 'error');
     }
@@ -349,10 +518,41 @@ async function startFlash(mode) {
   }
 }
 
-els.tabFull.addEventListener('click', () => switchMode('full'));
-els.tabOta.addEventListener('click', () => switchMode('ota'));
-els.btnFull.addEventListener('click', () => startFlash('full'));
+async function init() {
+  try {
+    const res = await fetch('firmware-manifest.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('manifest http ' + res.status);
+    const manifest = await res.json();
+    versions = Array.isArray(manifest.versions) ? manifest.versions : [];
+    if (!versions.length) throw new Error('empty');
+    selectedId = versions[0].id;
+    renderVersions();
+    renderDownloads();
+    renderSelected();
+    setBusy(false);
+    setStatus('已选择「' + getSelected().title + '」，请选择烧录方式', 0);
+  } catch (err) {
+    els.versionList.innerHTML = '<div class="load-error">固件版本列表读取失败，请刷新页面重试。</div>';
+    els.downloadList.innerHTML = '<div class="load-error">固件文件列表读取失败，请刷新页面重试。</div>';
+    setStatus('固件列表加载失败，请刷新页面重试。', 0, 'error');
+  }
+}
+
+els.versionList.addEventListener('click', (e) => {
+  const card = e.target.closest('.version-card');
+  if (card) selectVersion(card.dataset.id);
+});
+els.versionList.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.version-card');
+  if (!card) return;
+  e.preventDefault();
+  selectVersion(card.dataset.id);
+});
 els.btnOta.addEventListener('click', () => startFlash('ota'));
+els.btnFull.addEventListener('click', () => startFlash('full'));
+
+init();
 </script>
 </body>
 </html>
