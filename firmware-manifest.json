@@ -1,0 +1,124 @@
+{
+  "otadata": {
+    "path": "firmware/otadata.bin",
+    "size": 8192
+  },
+  "versions": [
+    {
+      "id": "appleui-fixed",
+      "title": "苹果界面 · 车辆配置修复版",
+      "short": "苹果界面修复版",
+      "tag": "推荐",
+      "code": "v3.30.5 · 苹果界面 · 车辆配置修复",
+      "summary": "苹果风格简体中文界面，修复车辆配置向导，保留 TLSSC 防重启补发和首帧状态灯。",
+      "updates": [
+        "采用苹果风格简体中文界面，主页、功能和设置分类更清晰。",
+        "修复首次启动或恢复出厂后卡在主页、先显示已连接随后断开、无法选车型、全部设置改不了的问题。",
+        "新增首次配置向导；设置里的“车辆配置”也能重新打开更改车型。",
+        "保留 TLSSC 防重启补发、首帧状态灯和原有车控功能。"
+      ],
+      "note": "如果之前刷过有问题的苹果界面版，直接用这一版在线升级；升级后按页面提示重新选择车型即可恢复正常。",
+      "ota": {
+        "path": "firmware/appleui-fixed-ota.bin",
+        "filename": "苹果界面车辆配置修复版-在线升级.bin",
+        "size": 1627216,
+        "sha256": "75ab6095a350051c01ceaf6a7acfb084c4716550fc27b07c95aa34016777a226",
+        "url": "https://aka.doubaocdn.com/s/0xrNj7s61X"
+      },
+      "full": {
+        "path": "firmware/appleui-fixed-16MB.bin",
+        "filename": "苹果界面车辆配置修复版-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "2683a31197cc502406da5501dd1a82fbc930a2cd4873bc1cb45c9cfda6ca4a2e",
+        "url": "https://aka.doubaocdn.com/s/WGaX2u4YnH"
+      }
+    },
+    {
+      "id": "tlssc2-zh",
+      "title": "防重启补发 · 中文默认版",
+      "short": "防重启中文默认版",
+      "tag": "省事版",
+      "code": "v3.30.5 · 防重启首帧指示 · 经典界面",
+      "summary": "经典原版界面，默认就是简体中文；功能和防重启补发版完全相同。",
+      "updates": [
+        "移植 P4 最新防重启补发逻辑，优化 0x331 首帧缓存和重启窗口补发。",
+        "服务模式新增“TLSSC 防重启补发”开关和首帧状态灯。",
+        "保留经典原版网页界面，默认语言设为简体中文。",
+        "适合习惯原版界面、不想手动切换语言的用户。"
+      ],
+      "note": "与“防重启补发版”只有默认语言不同：这一版首次启动直接显示简体中文。",
+      "ota": {
+        "path": "firmware/tlssc2-zh-ota.bin",
+        "filename": "防重启中文默认版-在线升级.bin",
+        "size": 1793440,
+        "sha256": "3dc11d6bc12d5b6d8a6206618a346217e18409c16f56b63311b0886605014cae",
+        "url": "https://aka.doubaocdn.com/s/xFxJYG803B"
+      },
+      "full": {
+        "path": "firmware/tlssc2-zh-16MB.bin",
+        "filename": "防重启中文默认版-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "d5d1188467ffce3ea6fbfd2196529113f1f5a4dbf86485738283512c9f5a8369",
+        "url": "https://aka.doubaocdn.com/s/BKml6ILOZs"
+      }
+    },
+    {
+      "id": "tlssc2",
+      "title": "防重启补发版（原版界面）",
+      "short": "防重启补发版",
+      "tag": "稳定版",
+      "code": "v3.30.5 · 防重启首帧指示",
+      "summary": "经典原版界面，默认英文；重点更新 TLSSC 防重启补发引擎。",
+      "updates": [
+        "移植 P4 最新防重启补发逻辑，优化 0x331 首帧缓存和重启窗口补发。",
+        "服务模式新增“TLSSC 防重启补发”开关和首帧状态灯：待首帧红灯、已收到绿灯。",
+        "修复 6 字节短帧缓存问题，车机重启后补发更可靠。",
+        "默认界面语言为英文，可在设置里切换简体中文。"
+      ],
+      "note": "如果你的板子之前已保存过中文语言设置，这一版也会沿用原来的语言。",
+      "ota": {
+        "path": "firmware/tlssc2-ota.bin",
+        "filename": "防重启补发版-在线升级.bin",
+        "size": 1793440,
+        "sha256": "3a5f38ad2acac87dfa59836ac14bcaa6e1101b0d5247a4a1f2104fcde99263b8",
+        "url": "https://aka.doubaocdn.com/s/K1omfPjQxO"
+      },
+      "full": {
+        "path": "firmware/tlssc2-16MB.bin",
+        "filename": "防重启补发版-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "81f29689ff038ce495fbc8eb03219b2f78d0a6325d50916e3dced46f3fb2cb7a",
+        "url": "https://aka.doubaocdn.com/s/BOcJbxfWSl"
+      }
+    },
+    {
+      "id": "extras",
+      "title": "扩展功能版",
+      "short": "扩展功能版",
+      "tag": "尝鲜版",
+      "code": "v3.30.5 · 扩展功能",
+      "summary": "在防重启补发版基础上，新增无限距离召唤、召唤测试、法国／欧洲预设等扩展玩法。",
+      "updates": [
+        "新增无限距离召唤、召唤测试、召唤心跳、硬核召唤回显。",
+        "新增法国／欧洲地区预设，以及完全自动驾驶状态显示与配色。",
+        "所有新增功能默认关闭，需要时在设置或实验功能里手动打开。",
+        "保留上一版 TLSSC 防重启补发，可与防重启版分别升级做对比。"
+      ],
+      "note": "无限距离召唤与召唤测试互斥，开启其中一个会自动关闭另一个；仍受原车安全逻辑限制。",
+      "ota": {
+        "path": "firmware/extras-ota.bin",
+        "filename": "扩展功能版-在线升级.bin",
+        "size": 1811408,
+        "sha256": "45a16a2167296afab30105032c51eb25c2fd8253b424c4ce17b03084ed954043",
+        "url": "https://aka.doubaocdn.com/s/15PpwzuH9f"
+      },
+      "full": {
+        "path": "firmware/extras-16MB.bin",
+        "filename": "扩展功能版-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "05ea5096f5605c8a6bc9dd3c4b4d389f89d4bf30c78d420a98b1459f22e69171",
+        "url": "https://aka.doubaocdn.com/s/9WH2p3puhT"
+      }
+    }
+  ]
+}
