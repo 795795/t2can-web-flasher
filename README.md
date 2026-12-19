@@ -1,35 +1,22 @@
-# T2CAN 网页烧录
+# T2CAN 中文网页烧录站
 
-T2CAN ESP32-S3 固件的浏览器网页烧录站，使用 `esp-web-tools` 实现，不需要安装 Arduino 或 esptool。
+纯中文网页烧录页面，支持两种方式：
 
-## 在线烧录
+- **整板整刷**：写入完整十六兆字节镜像（偏移零），会清空配置区；适用于新板、空白板或恢复。
+- **在线升级**：写入应用区（偏移一零零零零）和启动选择区（偏移十四页），保留引导程序与分区表；适用于已经刷过本固件的板子。
 
-部署完成后访问：
+页面已移除原英文组件弹窗，改用自写中文状态提示；取消选择串口时，只在页面内显示“未选择串口，烧录已取消”。
 
-`https://795795.github.io/t2can-web-flasher/`
+## 文件
 
-建议使用电脑版 Chrome 或 Edge，连接开发板后点击“连接设备并烧录”。
+- `index.html`：纯中文烧录页面，使用 `esptool-js` 浏览器模块；安卓端通过网页数据线接口回退。
+- `firmware-url.txt`：旧版紧凑镜像地址（当前工作流不再使用）。
+- `firmware-full-url.txt`：完整十六兆字节整板镜像地址。
+- `firmware-ota-url.txt`：在线升级包地址。
+- `.github/workflows/deploy-pages.yml`：下载并校验两个固件，提取启动选择区八 kibibyte，发布到 `gh-pages`。
 
-## 仓库结构
+## 校验
 
-- `index.html`：烧录页面
-- `manifest.json`：esp-web-tools 清单（ESP32-S3，偏移 `0x0`）
-- `firmware-url.txt`：构建时下载 `firmware/t2can-web.bin` 的临时地址
-- `.github/workflows/deploy-pages.yml`：自动下载固件、生成静态站点并发布到 `gh-pages`
-
-`gh-pages` 分支由 GitHub Actions 自动生成，不需要手动编辑。
-
-## 更新固件
-
-1. 把新的网页烧录镜像上传到可访问的 URL。
-2. 修改 `firmware-url.txt` 为新 URL。
-3. 如有需要，同步修改 `manifest.json` 里的版本号和 `index.html` 里的版本号、镜像大小、SHA-256。
-4. 提交到 `main` 分支，Actions 会自动重新发布。
-
-注意：当前 `firmware-url.txt` 是临时托管链接，仅用于首次构建。首次发布成功后，建议把 `firmware/t2can-web.bin` 正式提交到 `gh-pages` 或改为从仓库内读取，避免原链接过期。
-
-## 安全说明
-
-- 烧录会触发整片擦除，板子上的 Wi‑Fi、NVS、车辆配置会丢失。
-- 只适用于 ESP32-S3 16MB 板，不要烧到 ESP32 或 5V MCP2515 模块上。
-- 烧录过程中不要拔线；失败时关闭占用串口的程序后重试。
+- 整板整刷包：`16777216` 字节，`54978a49ac7a3e5f253165f04757671ee6cb5c581917f6a98623d0e51b3ddb2a`
+- 在线升级包：`1614800` 字节，`2637a097920acf8193ffdefc265a9e7a8942b4eaac6e7b0670a3ffdf002e07ad`
+- 启动选择区：`8192` 字节，取自整板镜像偏移 `0xE000` 到 `0x10000`。
