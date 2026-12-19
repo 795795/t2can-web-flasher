@@ -17,7 +17,7 @@ jobs:
       - name: Prepare site and download firmware
         run: |
           mkdir -p site/firmware
-          cp index.html manifest.json manifest-full.json site/
+          cp index.html manifest.json site/
           touch site/.nojekyll
           curl -fL --retry 5 --retry-delay 3 --retry-all-errors \
             -o site/firmware/t2can-web.bin \
