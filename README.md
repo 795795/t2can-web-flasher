@@ -13,10 +13,10 @@
 - `firmware-url.txt`：旧版紧凑镜像地址（当前工作流不再使用）。
 - `firmware-full-url.txt`：完整十六兆字节整板镜像地址。
 - `firmware-ota-url.txt`：在线升级包地址。
-- `.github/workflows/deploy-pages.yml`：下载并校验两个固件，提取启动选择区八 kibibyte，发布到 `gh-pages`。
+- `.github/workflows/deploy-pages.yml`：下载并校验两个固件，生成启动选择区八 kibibyte，发布到 `gh-pages`。
 
 ## 校验
 
 - 整板整刷包：`16777216` 字节，`54978a49ac7a3e5f253165f04757671ee6cb5c581917f6a98623d0e51b3ddb2a`
 - 在线升级包：`1614800` 字节，`2637a097920acf8193ffdefc265a9e7a8942b4eaac6e7b0670a3ffdf002e07ad`
-- 启动选择区：`8192` 字节，取自整板镜像偏移 `0xE000` 到 `0x10000`。
+- 启动选择区：`8192` 字节，两个扇区写入相同的高序号有效记录，固定指向主程序区。

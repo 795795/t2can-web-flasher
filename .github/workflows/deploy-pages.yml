@@ -32,7 +32,7 @@ jobs:
           test "$(stat -c%s site/firmware/t2can-ota.bin)" = "1614800"
           echo "2637a097920acf8193ffdefc265a9e7a8942b4eaac6e7b0670a3ffdf002e07ad  site/firmware/t2can-ota.bin" | sha256sum -c -
 
-          dd if=site/firmware/t2can-full-16MB.bin of=site/firmware/otadata.bin bs=4096 skip=14 count=2 status=none
+          python3 -c "import struct, zlib; seq=0x7fffffff; head=struct.pack('<I', seq); crc=zlib.crc32(head, 0xffffffff) & 0xffffffff; entry=head+b'\\xff'*20+struct.pack('<I', 0xffffffff)+struct.pack('<I', crc); sector=entry+b'\\xff'*(4096-len(entry)); open('site/firmware/otadata.bin','wb').write(sector+sector)"
           test "$(stat -c%s site/firmware/otadata.bin)" = "8192"
 
       - name: Publish static site to gh-pages
