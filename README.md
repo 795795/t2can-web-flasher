@@ -14,7 +14,7 @@
 
 - `index.html`：网页烧录页面（全部中文提示）。
 - `firmware-manifest.json`：版本名称、更新说明、在线升级包与整刷包的下载地址、大小和校验值。
-- `.github/workflows/deploy-pages.yml`：读取清单，下载并校验所有固件，生成启动选择区八 kibibyte，发布到 `gh-pages`。
+- `.github/workflows/deploy-pages.yml`：读取清单，下载并校验所有固件，生成启动选择区八 kibibyte，发布到 `gh-pages`；同一时间只发布一次，避免并发覆盖。
 
 ## 新增版本
 
