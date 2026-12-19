@@ -1,4 +1,4 @@
-name: Deploy T2CAN Web Flasher
+name: Build T2CAN Web Flasher
 
 on:
   push:
@@ -6,16 +6,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -30,16 +25,11 @@ jobs:
           test "$(stat -c%s site/firmware/t2can-web.bin)" = "1683456"
           echo "0c0ccdba65095ea5f464f2ec90049af38a6dd968ea9fd8a1d9f007f68f3badfe  site/firmware/t2can-web.bin" | sha256sum -c -
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Publish static site to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          enablement: true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
+          enable_jekyll: false
