@@ -59,6 +59,7 @@
   .step-title { font-size: 17px; font-weight: 750; margin: 0; }
   .step-sub { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
 
+  /* 版本选择 */
   .version-list { display: grid; gap: 11px; }
   .version-card {
     position: relative; cursor: pointer;
@@ -102,6 +103,7 @@
   }
   .v-note.amber { background: rgba(245, 158, 11, .08); border-color: rgba(245, 158, 11, .28); color: #fde68a; }
 
+  /* 烧录方式 */
   .card + .card { margin-top: 16px; }
   .selected-line {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -136,6 +138,26 @@
   .flash-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
   .flash-btn:disabled { opacity: .5; cursor: not-allowed; }
   .flash-btn.amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f1300; box-shadow: 0 10px 24px rgba(245, 158, 11, .18); }
+  .erase-zone {
+    margin-top: 12px; border: 1px solid rgba(248, 113, 113, .38); border-radius: 16px;
+    padding: 16px; background: linear-gradient(180deg, rgba(248, 113, 113, .09), rgba(2, 6, 23, .3));
+  }
+  .erase-zone .mode-badge { color: #fecaca; background: rgba(248, 113, 113, .12); border-color: rgba(248, 113, 113, .4); }
+  .erase-zone .flash-btn.danger { background: linear-gradient(135deg, #f87171, #dc2626); color: #1b0303; box-shadow: 0 10px 24px rgba(220, 38, 38, .2); }
+  .danger-confirm {
+    margin-top: 12px; border: 1px solid rgba(248, 113, 113, .55); border-radius: 14px;
+    padding: 14px; background: rgba(127, 29, 29, .22);
+  }
+  .danger-confirm.hidden { display: none; }
+  .danger-confirm p { margin: 0 0 12px; color: #fecaca; font-size: 13.5px; }
+  .confirm-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .ghost-btn, .danger-btn {
+    appearance: none; cursor: pointer; border-radius: 10px; padding: 9px 16px;
+    font-size: 13.5px; font-weight: 700;
+  }
+  .ghost-btn { border: 1px solid var(--line-strong); background: rgba(2, 6, 23, .35); color: var(--soft); }
+  .ghost-btn:disabled, .danger-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .danger-btn { border: 1px solid rgba(248, 113, 113, .6); background: linear-gradient(135deg, #f87171, #dc2626); color: #1b0303; }
 
   .status-box {
     margin-top: 15px; border: 1px solid var(--line); border-radius: 12px;
@@ -144,6 +166,8 @@
   .status-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--soft); }
   .bar { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 9px; }
   .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width .2s ease; }
+  .bar-fill.indeterminate { width: 32% !important; background: linear-gradient(90deg, #f87171, #fca5a5); transition: none; animation: eraseSlide 1.1s ease-in-out infinite alternate; }
+  @keyframes eraseSlide { from { margin-left: 0; } to { margin-left: 68%; } }
   .status-box.error { border-color: rgba(248, 113, 113, .45); background: rgba(248, 113, 113, .08); }
   .status-box.error .status-line { color: #fecaca; }
   .status-box.done { border-color: rgba(34, 197, 94, .45); background: rgba(34, 197, 94, .08); }
@@ -158,6 +182,7 @@
   ol, ul { margin: 0; padding-left: 22px; color: var(--soft); }
   li + li { margin-top: 6px; }
 
+  /* 单独下载 */
   .download-list { display: grid; gap: 10px; }
   .download-row {
     border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px;
@@ -192,9 +217,9 @@
 </head>
 <body>
 <div class="wrap">
-  <span class="eyebrow">多版本可选 · 在线升级 / 整板整刷</span>
+  <span class="eyebrow">多版本可选 · 在线升级 / 整板整刷 / 清除全部</span>
   <h1>T2CAN 固件网页烧录</h1>
-  <p class="lead">先选要刷的固件版本，再选烧录方式。每个版本都写清楚了更新内容；不用安装开发工具，也不用输入命令。</p>
+  <p class="lead">先选要刷的固件版本，再选烧录方式。每个版本都写清楚了更新内容；也可以把整片闪存清空，恢复成没有固件的空白状态。不用安装开发工具，也不用输入命令。</p>
 
   <div class="card">
     <div class="step-head"><span class="step-num">1</span><h2 class="step-title">选择固件版本</h2></div>
@@ -206,6 +231,7 @@
 
   <div class="card">
     <div class="step-head"><span class="step-num">2</span><h2 class="step-title">选择烧录方式</h2></div>
+    <p class="step-sub">升级或整刷需要先在第一步选好版本；“清除全部”不需要选版本，直接把板子清成空白状态。</p>
     <div class="selected-line"><span>当前已选版本：<b id="selectedName">—</b></span><span id="selectedCode"></span></div>
 
     <div class="mode-grid">
@@ -226,13 +252,27 @@
       </div>
     </div>
 
+    <div class="erase-zone">
+      <span class="mode-badge">清空板子 · 不留任何固件</span>
+      <p class="mode-name">清除全部</p>
+      <p class="mode-desc">把十六兆闪存整片擦除：引导程序、分区表、固件、无线网络和所有配置全部清空，板子回到出厂时没有固件的空白状态。清空后设备无法启动，必须重新整板整刷才能使用。</p>
+      <button id="btnErase" class="flash-btn danger" type="button">清除全部并恢复空白状态</button>
+      <div id="eraseConfirm" class="danger-confirm hidden" role="alertdialog" aria-modal="false" aria-labelledby="eraseConfirmTitle">
+        <p id="eraseConfirmTitle"><b>确定要清除整片闪存吗？</b>清空后板子里将没有任何固件，不能启动也不能连接无线网络，必须重新刷入整板整刷包才能恢复。此操作不可撤销。</p>
+        <div class="confirm-actions">
+          <button id="btnEraseCancel" class="ghost-btn" type="button">取消</button>
+          <button id="btnEraseConfirm" class="danger-btn" type="button">确认清除全部</button>
+        </div>
+      </div>
+    </div>
+
     <div id="statusBox" class="status-box" aria-live="polite">
       <div class="status-line"><span id="statusText">准备就绪，请先选择固件版本</span><span id="percentText"></span></div>
       <div class="bar"><div id="barFill" class="bar-fill"></div></div>
     </div>
 
     <div class="notice">
-      <b>注意：</b>两种烧录方式都只适用于十六兆字节闪存的 T2CAN 主板。在线升级适用于之前已经刷过本系列固件的板子；空白板、第一次烧录或页面异常需要彻底恢复时，请用整板整刷。整板整刷会清空配置区。
+      <b>注意：</b>以上操作都只适用于十六兆字节闪存的 T2CAN 主板。在线升级适用于之前已经刷过本系列固件的板子；空白板、第一次烧录或页面异常需要彻底恢复时，请用整板整刷。整板整刷会清空配置区；“清除全部”会把整片闪存清成空白，连引导程序也不保留，清空后必须重新整板整刷。
     </div>
   </div>
 
@@ -250,7 +290,7 @@
   <h2>网页烧录步骤</h2>
   <ol>
     <li>用支持网页串口的浏览器打开本页：电脑版谷歌浏览器、微软浏览器，或支持外接数据线的安卓浏览器。</li>
-    <li>在“选择固件版本”里点选要刷的版本，再在“选择烧录方式”里点“在线升级”或“整板整刷”按钮。</li>
+    <li>在“选择固件版本”里点选要刷的版本，再在“选择烧录方式”里点“在线升级”或“整板整刷”按钮。如果要清空板子，直接点“清除全部并恢复空白状态”，再点“确认清除全部”。</li>
     <li>用能传数据的线连接 T2CAN 和电脑或手机。如果认不到设备：按住启动键，点一下复位键，松开启动键，再刷新本页。</li>
     <li>在弹窗里选择设备串口；如果点取消，本页会提示“未选择串口，烧录已取消”，不会弹出英文提示。</li>
     <li>等待写入完成，不要拔线。整板整刷写入内容较多，耗时会比在线升级长；完成后设备会自动重启。</li>
@@ -262,6 +302,7 @@
     <li><b>之前刷了有问题的苹果界面版怎么办：</b>选择“苹果界面 · 车辆配置修复版”的在线升级包即可；升级重启后会弹出车辆配置向导，按提示选择车型和 CAN 连接方式后保存重启，就能恢复主页和设置。</li>
     <li><b>点击后提示不支持：</b>请换电脑版谷歌浏览器或微软浏览器，并确认是通过加密网址打开本页。</li>
     <li><b>找不到串口：</b>检查是不是只能充电的线；或者按住启动键，点一下复位键，松开启动键进入下载模式。</li>
+    <li><b>清除全部会怎样：</b>整片闪存都会被擦成空白，板子里不再有任何固件，连引导程序也没有，设备不能启动，不属于刷机失败。之后需要重新选择固件版本并做“整板整刷”才能恢复使用。</li>
     <li><b>烧录中途失败：</b>关闭占用串口的程序，重新插线，再试一次。若仍失败，改用整板整刷。</li>
   </ul>
 
@@ -286,6 +327,10 @@ const els = {
   fullFile: $('fullFile'),
   btnOta: $('btnOta'),
   btnFull: $('btnFull'),
+  btnErase: $('btnErase'),
+  eraseConfirm: $('eraseConfirm'),
+  btnEraseCancel: $('btnEraseCancel'),
+  btnEraseConfirm: $('btnEraseConfirm'),
   statusBox: $('statusBox'),
   statusText: $('statusText'),
   percentText: $('percentText'),
@@ -380,6 +425,7 @@ function selectVersion(id) {
 function setStatus(text, percent, kind) {
   els.statusText.textContent = text;
   els.percentText.textContent = typeof percent === 'number' && percent > 0 ? percent + '%' : '';
+  els.barFill.classList.remove('indeterminate');
   els.barFill.style.width = Math.max(0, Math.min(100, percent || 0)) + '%';
   els.statusBox.classList.toggle('error', kind === 'error');
   els.statusBox.classList.toggle('done', kind === 'done');
@@ -389,6 +435,9 @@ function setBusy(value) {
   busy = value;
   els.btnOta.disabled = value || !selectedId;
   els.btnFull.disabled = value || !selectedId;
+  els.btnErase.disabled = value;
+  els.btnEraseConfirm.disabled = value;
+  els.btnEraseCancel.disabled = value;
   document.querySelectorAll('.version-card').forEach(el => {
     el.style.pointerEvents = value ? 'none' : '';
     el.style.opacity = value ? '.65' : '';
@@ -518,6 +567,50 @@ async function startFlash(mode) {
   }
 }
 
+async function startErase() {
+  if (busy) return;
+  els.eraseConfirm.classList.add('hidden');
+  setBusy(true);
+  let transport = null;
+  try {
+    setStatus('请在弹出的窗口里选择设备串口…', 0);
+    const port = await requestPort();
+
+    setStatus('已选择串口，正在连接芯片…', 2);
+    transport = new Transport(port, true);
+    const silentTerminal = { clean() {}, writeLine() {}, write() {} };
+    const loader = new ESPLoader({
+      transport,
+      baudrate: 115200,
+      romBaudrate: 115200,
+      terminal: silentTerminal,
+      debugLogging: false,
+    });
+
+    await loader.main();
+    setStatus('已连接芯片，正在清除整片闪存，请勿断电…', 30);
+    els.barFill.classList.add('indeterminate');
+    await loader.eraseFlash();
+
+    setStatus('全部清空完成，正在重启设备…', 99);
+    try { await loader.after(); } catch (_) {}
+    setStatus('清除全部完成，设备已经重启。当前板子里没有固件，请重新整板整刷。', 100, 'done');
+  } catch (err) {
+    if (isCancelError(err)) {
+      setStatus('未选择串口，烧录已取消。', 0, 'error');
+    } else if (err && err.name === 'NotSupportedError') {
+      setStatus('当前浏览器不支持网页烧录，请换电脑版谷歌浏览器或微软浏览器。', 0, 'error');
+    } else if (err && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
+      setStatus('无法打开串口，可能被其他程序占用。请关闭串口工具后重试。', 0, 'error');
+    } else {
+      setStatus('清除失败。请确认数据线能传数据、串口未被占用，并让设备进入下载模式后重试。', 0, 'error');
+    }
+  } finally {
+    if (transport) { try { await transport.disconnect(); } catch (_) {} }
+    setBusy(false);
+  }
+}
+
 async function init() {
   try {
     const res = await fetch('firmware-manifest.json', { cache: 'no-store' });
@@ -551,6 +644,16 @@ els.versionList.addEventListener('keydown', (e) => {
 });
 els.btnOta.addEventListener('click', () => startFlash('ota'));
 els.btnFull.addEventListener('click', () => startFlash('full'));
+els.btnErase.addEventListener('click', () => {
+  if (busy) return;
+  els.eraseConfirm.classList.remove('hidden');
+  els.btnEraseConfirm.focus();
+});
+els.btnEraseCancel.addEventListener('click', () => {
+  if (busy) return;
+  els.eraseConfirm.classList.add('hidden');
+});
+els.btnEraseConfirm.addEventListener('click', () => startErase());
 
 init();
 </script>
