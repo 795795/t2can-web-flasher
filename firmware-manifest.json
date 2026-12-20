@@ -1,0 +1,66 @@
+{
+  "otadata": {
+    "path": "firmware/otadata.bin",
+    "size": 8192
+  },
+  "versions": [
+    {
+      "id": "tlssc2-zh",
+      "title": "防重启补发 · 中文默认版",
+      "short": "防重启中文默认版",
+      "tag": "推荐",
+      "code": "v3.30.5 · 防重启首帧指示 · 经典界面",
+      "summary": "经典原版界面，默认就是简体中文；功能和防重启补发版完全相同。",
+      "updates": [
+        "移植 P4 最新防重启补发逻辑，优化 0x331 首帧缓存和重启窗口补发。",
+        "服务模式新增“TLSSC 防重启补发”开关和首帧状态灯。",
+        "保留经典原版网页界面，默认语言设为简体中文。",
+        "适合习惯原版界面、不想手动切换语言的用户。"
+      ],
+      "note": "与“防重启补发版”只有默认语言不同：这一版首次启动直接显示简体中文。",
+      "ota": {
+        "path": "firmware/tlssc2-zh-ota.bin",
+        "filename": "防重启中文默认版-在线升级.bin",
+        "size": 1793440,
+        "sha256": "3dc11d6bc12d5b6d8a6206618a346217e18409c16f56b63311b0886605014cae",
+        "url": "https://aka.doubaocdn.com/s/xFxJYG803B"
+      },
+      "full": {
+        "path": "firmware/tlssc2-zh-16MB.bin",
+        "filename": "防重启中文默认版-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "d5d1188467ffce3ea6fbfd2196529113f1f5a4dbf86485738283512c9f5a8369",
+        "url": "https://aka.doubaocdn.com/s/BKml6ILOZs"
+      }
+    },
+    {
+      "id": "tlssc2",
+      "title": "防重启补发版（原版界面）",
+      "short": "防重启补发版",
+      "tag": "稳定版",
+      "code": "v3.30.5 · 防重启首帧指示",
+      "summary": "经典原版界面，默认英文；重点更新 TLSSC 防重启补发引擎。",
+      "updates": [
+        "移植 P4 最新防重启补发逻辑，优化 0x331 首帧缓存和重启窗口补发。",
+        "服务模式新增“TLSSC 防重启补发”开关和首帧状态灯：待首帧红灯、已收到绿灯。",
+        "修复 6 字节短帧缓存问题，车机重启后补发更可靠。",
+        "默认界面语言为英文，可在设置里切换简体中文。"
+      ],
+      "note": "如果你的板子之前已保存过中文语言设置，这一版也会沿用原来的语言。",
+      "ota": {
+        "path": "firmware/tlssc2-ota.bin",
+        "filename": "防重启补发版-在线升级.bin",
+        "size": 1793440,
+        "sha256": "3a5f38ad2acac87dfa59836ac14bcaa6e1101b0d5247a4a1f2104fcde99263b8",
+        "url": "https://aka.doubaocdn.com/s/K1omfPjQxO"
+      },
+      "full": {
+        "path": "firmware/tlssc2-16MB.bin",
+        "filename": "防重启补发版-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "81f29689ff038ce495fbc8eb03219b2f78d0a6325d50916e3dced46f3fb2cb7a",
+        "url": "https://aka.doubaocdn.com/s/BOcJbxfWSl"
+      }
+    }
+  ]
+}
