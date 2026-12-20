@@ -16,9 +16,16 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-      - name: Prepare site and download all firmware versions
+      - name: Checkout existing published site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+
+      - name: Sync page and download missing firmware versions
         run: |
           mkdir -p site/firmware
           cp index.html site/
@@ -36,6 +43,7 @@ jobs:
               if dest.exists() and dest.stat().st_size == expected_size:
                   digest = hashlib.sha256(dest.read_bytes()).hexdigest()
                   if digest == expected_sha:
+                      print(f'SKIP {dest} already matches')
                       return
               last = None
               for attempt in range(6):
