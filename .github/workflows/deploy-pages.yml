@@ -66,11 +66,19 @@ jobs:
                       time.sleep(2 + attempt * 2)
               raise SystemExit(f'failed to download {url}: {last}')
 
+          expected_files = {pathlib.Path(manifest['otadata']['path']).name}
           for version in manifest['versions']:
               for kind in ('ota', 'full'):
                   item = version[kind]
                   dest = site / item['path']
+                  expected_files.add(dest.name)
                   download(item['url'], dest, int(item['size']), item['sha256'])
+
+          firmware_dir = site / 'firmware'
+          for stale in firmware_dir.iterdir():
+              if stale.is_file() and stale.name not in expected_files:
+                  stale.unlink()
+                  print(f'REMOVED stale {stale.name}')
 
           seq = 0x7fffffff
           head = struct.pack('<I', seq)
