@@ -223,7 +223,7 @@
 
   <div class="card">
     <div class="step-head"><span class="step-num">1</span><h2 class="step-title">选择固件版本</h2></div>
-    <p class="step-sub">各版本是并列关系，按需要选一个即可；不确定选哪个，推荐先用“苹果界面 · 车辆配置修复版”。</p>
+    <p class="step-sub">各版本是并列关系，按需要选一个即可；不确定选哪个，推荐先用“防重启补发 · 中文默认版”。</p>
     <div id="versionList" class="version-list" role="radiogroup" aria-label="固件版本">
       <div class="empty">正在读取固件版本列表…</div>
     </div>
@@ -299,7 +299,7 @@
   <h2>常见问题</h2>
   <ul>
     <li><b>在线升级和整板整刷怎么选：</b>已经正常用过旧版固件、只想换新版本时选“在线升级”，速度快且保留设置；空白板、新板、刷坏打不开或想彻底清空重来时选“整板整刷”。</li>
-    <li><b>之前刷了有问题的苹果界面版怎么办：</b>选择“苹果界面 · 车辆配置修复版”的在线升级包即可；升级重启后会弹出车辆配置向导，按提示选择车型和 CAN 连接方式后保存重启，就能恢复主页和设置。</li>
+    <li><b>苹果界面版和扩展功能版为什么找不到了：</b>这两个版本已经下架，不再提供下载。请改用“防重启补发 · 中文默认版”；如果之前刷过苹果界面版且页面异常，建议用“整板整刷”重新刷入并在首次启动时完成车辆配置。</li>
     <li><b>点击后提示不支持：</b>请换电脑版谷歌浏览器或微软浏览器，并确认是通过加密网址打开本页。</li>
     <li><b>找不到串口：</b>检查是不是只能充电的线；或者按住启动键，点一下复位键，松开启动键进入下载模式。</li>
     <li><b>清除全部会怎样：</b>整片闪存都会被擦成空白，板子里不再有任何固件，连引导程序也没有，设备不能启动，不属于刷机失败。之后需要重新选择固件版本并做“整板整刷”才能恢复使用。</li>
@@ -460,7 +460,7 @@ async function requestPort() {
     return await navigator.serial.requestPort();
   }
   if (navigator.usb) {
-    const mod = await import('https://fastly.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/index-rScOpSrP.js');
+    const mod = await import('https://fastly.jsdelivr.net/npm/esptool-js@10.5.2/dist/web/index-rScOpSrP.js');
     return await mod.i.requestUsbSerialPort();
   }
   const err = new Error('unsupported');
