@@ -21,10 +21,12 @@
     --red: #f87171;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { overflow-x: clip; }
   body {
     margin: 0;
     min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
     background:
       radial-gradient(900px 520px at 50% -10%, rgba(56, 189, 248, .16), transparent 65%),
       var(--bg);
@@ -32,9 +34,9 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     line-height: 1.65;
   }
-  .wrap { width: min(840px, calc(100% - 28px)); margin: 0 auto; padding: 36px 0 64px; }
+  .wrap { width: min(840px, calc(100% - 28px)); margin: 0 auto; padding: 36px 0 calc(64px + env(safe-area-inset-bottom, 0px)); }
   .eyebrow {
-    display: inline-flex; align-items: center;
+    display: inline-flex; align-items: center; max-width: 100%; text-align: center;
     color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .06em;
     border: 1px solid rgba(56, 189, 248, .35);
     background: rgba(56, 189, 248, .08);
@@ -61,6 +63,8 @@
 
   /* 版本选择 */
   .version-list { display: grid; gap: 11px; }
+  /* grid 子项默认 min-width:auto，内部 pre 长命令会把列撑爆整页，必须允许收缩 */
+  .version-list > *, .download-list > * { min-width: 0; }
   .version-card {
     position: relative; cursor: pointer;
     border: 1.5px solid var(--line); border-radius: 16px;
@@ -111,6 +115,7 @@
     background: rgba(2, 6, 23, .28); margin-bottom: 13px; font-size: 13px;
   }
   .selected-line b { color: #7dd3fc; }
+  .selected-line > span { min-width: 0; overflow-wrap: anywhere; }
   .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .mode-box {
     border: 1px solid var(--line); border-radius: 16px; padding: 16px;
@@ -125,13 +130,14 @@
   .mode-badge.amber { color: #fde68a; background: rgba(245, 158, 11, .1); border-color: rgba(245, 158, 11, .32); }
   .mode-name { font-size: 17px; font-weight: 750; margin: 0 0 5px; }
   .mode-desc { color: var(--soft); font-size: 13px; margin: 0 0 10px; }
-  .file-line { color: var(--muted); font-size: 12px; margin: 0 0 12px; word-break: break-word; }
+  .file-line { color: var(--muted); font-size: 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
   .file-line b { color: #cbd5e1; font-weight: 600; }
+  .nowrap { white-space: nowrap; }
   .flash-btn {
     appearance: none; border: 0; cursor: pointer; width: 100%;
     background: linear-gradient(135deg, #22c55e, #16a34a);
-    color: #04130a; font-weight: 800; font-size: 15px;
-    padding: 12px 14px; border-radius: 12px; margin-top: auto;
+    color: #04130a; font-weight: 800; font-size: 16px;
+    padding: 15px 16px; border-radius: 12px; margin-top: auto;
     box-shadow: 0 10px 24px rgba(34, 197, 94, .2);
     transition: transform .15s ease, filter .15s ease;
   }
@@ -164,6 +170,8 @@
     padding: 12px 14px; background: rgba(2, 6, 23, .34);
   }
   .status-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--soft); }
+  .status-line > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .status-line > span:last-child { flex: 0 0 auto; }
   .bar { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 9px; }
   .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #22c55e); transition: width .2s ease; }
   .bar-fill.indeterminate { width: 32% !important; background: linear-gradient(90deg, #f87171, #fca5a5); transition: none; animation: eraseSlide 1.1s ease-in-out infinite alternate; }
@@ -200,18 +208,76 @@
   }
   .download-btn.full { border-color: rgba(245, 158, 11, .42); background: rgba(245, 158, 11, .09); color: #fde68a; }
   .download-btn small { opacity: .7; font-weight: 500; }
-  details { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: rgba(2, 6, 23, .25); }
-  summary { cursor: pointer; color: var(--soft); font-size: 13.5px; }
+  details { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; background: rgba(2, 6, 23, .25); min-width: 0; }
+  summary { cursor: pointer; color: var(--soft); font-size: 13.5px; padding: 4px 0; overflow-wrap: anywhere; }
   .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: #7dd3fc; word-break: break-all; margin: 8px 0 0; }
   .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
-  .load-error { color: #fecaca; font-size: 13px; background: rgba(248, 113, 113, .08); border: 1px solid rgba(248, 113, 113, .35); border-radius: 10px; padding: 10px 12px; }
+  .hidden { display: none !important; }
+  .confirm-panel {
+    margin-top: 12px; border: 1px solid rgba(245, 158, 11, .55); border-radius: 14px;
+    padding: 14px; background: rgba(120, 53, 15, .22);
+  }
+  .confirm-panel p { margin: 0 0 12px; color: #fde68a; font-size: 13.5px; }
+  .amber-btn {
+    appearance: none; cursor: pointer; border-radius: 10px; padding: 9px 16px;
+    font-size: 13.5px; font-weight: 700;
+    border: 1px solid rgba(245, 158, 11, .6);
+    background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f1300;
+  }
+  .amber-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .reload-btn {
+    appearance: none; cursor: pointer; margin-left: 10px; border-radius: 8px;
+    padding: 5px 13px; font-size: 12.5px; font-weight: 700;
+    border: 1px solid rgba(248, 113, 113, .55); background: rgba(248, 113, 113, .12); color: #fecaca;
+  }
+  .load-error { color: #fecaca; font-size: 13px; background: rgba(248, 113, 113, .08); border: 1px solid rgba(248, 113, 113, .35); border-radius: 10px; padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
   footer { color: #64748b; font-size: 12px; margin-top: 30px; text-align: center; }
+  /* 烧录前须知 */
+  .precheck { margin-bottom: 16px; }
+  .precheck ul { padding-left: 20px; font-size: 13.5px; }
+  .precheck li::marker { color: var(--accent); }
+  .step-count { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  /* 常见问题折叠 */
+  .faq details { margin-top: 10px; }
+  .faq summary { font-weight: 650; color: var(--text); }
+  .faq details p { margin: 8px 0 2px; color: var(--soft); font-size: 13.5px; }
+  .cmd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; color: #bae6fd; background: rgba(2, 6, 23, .55);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; margin: 8px 0; overflow-x: auto; white-space: pre; max-width: 100%;
+  }
+  /* 完成指引与日志 */
+  .done-guide {
+    margin-top: 14px; border-radius: 12px; padding: 12px 14px; font-size: 13.5px;
+    border: 1px solid rgba(34, 197, 94, .45); background: rgba(34, 197, 94, .08); color: #bbf7d0;
+  }
+  .done-guide ul { color: #bbf7d0; padding-left: 20px; margin-top: 6px; }
+  .log-box pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; color: #aebdd0; white-space: pre-wrap; word-break: break-word;
+    max-height: 220px; overflow: auto; margin: 10px 0;
+  }
+  .faq-link { color: #7dd3fc; }
   @media (max-width: 640px) {
-    .wrap { padding-top: 26px; }
+    .wrap { width: calc(100% - 20px); padding-top: 24px; }
     .card { padding: 16px; border-radius: 18px; }
     .mode-grid { grid-template-columns: 1fr; }
-    .v-summary, .v-updates, .v-note { margin-left: 0; }
-    .v-radio { display: none; }
+    /* 命令在手机上折行显示，不再横向截断看不全 */
+    .cmd { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; font-size: 11.5px; }
+    /* 确认按钮占满拇指区 */
+    .confirm-actions { justify-content: stretch; }
+    .confirm-actions button { flex: 1 1 0; padding: 12px 10px; }
+    .download-btn { padding: 10px 12px; }
+    .reload-btn { margin: 8px 0 0; padding: 8px 16px; }
+  }
+  @media (max-width: 400px) {
+    .eyebrow { font-size: 12px; padding: 5px 10px; border-radius: 14px; line-height: 1.5; }
+    .step-head { flex-wrap: wrap; }
+    .step-count { margin-left: 36px; }
+    .v-title { font-size: 15px; }
+    .mode-name { font-size: 16px; }
+    .flash-btn { font-size: 15px; padding: 14px 12px; }
   }
 </style>
 </head>
@@ -221,8 +287,19 @@
   <h1>T2CAN 固件网页烧录</h1>
   <p class="lead">先选要刷的固件版本，再选烧录方式。每个版本都写清楚了更新内容；也可以把整片闪存清空，恢复成没有固件的空白状态。不用安装开发工具，也不用输入命令。</p>
 
+  <div class="card precheck">
+    <div class="step-head"><h2 class="step-title">烧录前须知</h2></div>
+    <ul>
+      <li><b>浏览器：</b>用电脑版谷歌浏览器或微软浏览器打开本页（需 HTTPS 地址）；安卓手机可用支持外接数据线的浏览器。苹果手机和平板不支持网页烧录。</li>
+      <li><b>数据线：</b>用能传数据的 USB 线连接 T2CAN 和电脑，纯充电线认不到设备。</li>
+      <li><b>选串口：</b>点烧录按钮后页面先下载并校验固件，校验通过才弹出串口选择窗口，在弹窗里选 T2CAN 对应的串口（不确定哪个时，拔掉线看哪个消失）。</li>
+      <li><b>烧录中：</b>写入期间不要拔线、不要断电；整板整刷耗时较长，耐心等进度走完。</li>
+      <li><b>刷完后：</b>设备会自动重启。用手机或电脑连接板子发出的 Wi-Fi，打开控制面板；整板整刷或首次使用请先在面板里完成车辆配置，再上车使用。</li>
+    </ul>
+  </div>
+
   <div class="card">
-    <div class="step-head"><span class="step-num">1</span><h2 class="step-title">选择固件版本</h2></div>
+    <div class="step-head"><span class="step-num">1</span><h2 class="step-title">选择固件版本</h2><span class="step-count">第 1 步 · 共 2 步</span></div>
     <p class="step-sub">各版本是并列关系，按需要选一个即可；不确定选哪个，推荐先用“防重启补发 · 中文默认版”。</p>
     <div id="versionList" class="version-list" role="radiogroup" aria-label="固件版本">
       <div class="empty">正在读取固件版本列表…</div>
@@ -230,9 +307,10 @@
   </div>
 
   <div class="card">
-    <div class="step-head"><span class="step-num">2</span><h2 class="step-title">选择烧录方式</h2></div>
+    <div class="step-head"><span class="step-num">2</span><h2 class="step-title">选择烧录方式</h2><span class="step-count">第 2 步 · 共 2 步</span></div>
     <p class="step-sub">升级或整刷需要先在第一步选好版本；“清除全部”不需要选版本，直接把板子清成空白状态。</p>
     <div class="selected-line"><span>当前已选版本：<b id="selectedName">—</b></span><span id="selectedCode"></span></div>
+    <div id="serialWarn" class="notice hidden" role="alert" style="margin: 0 0 13px;"></div>
 
     <div class="mode-grid">
       <div class="mode-box recommended">
@@ -249,6 +327,13 @@
         <p class="mode-desc">写入完整的十六兆字节镜像，包含引导程序、分区表和全部固件区。会清空板子上的配置、无线网络和车型设置，刷完需要重新配置。</p>
         <p class="file-line"><b>整刷包：</b><span id="fullFile">—</span></p>
         <button id="btnFull" class="flash-btn amber" type="button">选择端口并整板整刷</button>
+        <div id="fullConfirm" class="confirm-panel hidden" role="alertdialog" aria-modal="false" aria-labelledby="fullConfirmTitle">
+          <p id="fullConfirmTitle"><b>确定要整板整刷吗？</b>整刷会清空板子上的配置、无线网络和车型设置，刷完需要重新配置。如果只是换新版本，请改用“在线升级”保留设置。</p>
+          <div class="confirm-actions">
+            <button id="btnFullCancel" class="ghost-btn" type="button">取消</button>
+            <button id="btnFullConfirm" class="amber-btn" type="button">确认整板整刷</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -267,9 +352,18 @@
     </div>
 
     <div id="statusBox" class="status-box" aria-live="polite">
-      <div class="status-line"><span id="statusText">准备就绪，请先选择固件版本</span><span id="percentText"></span></div>
+      <div class="status-line"><span id="statusText">准备就绪，请先选择固件版本</span><span id="percentText" style="font-weight:800;"></span></div>
       <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+      <div id="faqHint" class="hidden" style="margin-top:8px;font-size:13px;">排查办法见下方<a class="faq-link" href="#faq">常见问题</a>，也可以展开下面的操作日志发给售后/群友看。</div>
     </div>
+
+    <div id="doneGuide" class="done-guide hidden"></div>
+
+    <details class="log-box">
+      <summary>操作日志（出问题时展开，可复制）</summary>
+      <pre id="logText">暂无日志。</pre>
+      <button id="btnCopyLog" class="ghost-btn" type="button">复制日志</button>
+    </details>
 
     <div class="notice">
       <b>注意：</b>以上操作都只适用于十六兆字节闪存的 T2CAN 主板。在线升级适用于之前已经刷过本系列固件的板子；空白板、第一次烧录或页面异常需要彻底恢复时，请用整板整刷。整板整刷会清空配置区；“清除全部”会把整片闪存清成空白，连引导程序也不保留，清空后必须重新整板整刷。
@@ -290,32 +384,85 @@
   <h2>网页烧录步骤</h2>
   <ol>
     <li>用支持网页串口的浏览器打开本页：电脑版谷歌浏览器、微软浏览器，或支持外接数据线的安卓浏览器。</li>
-    <li>在“选择固件版本”里点选要刷的版本，再在“选择烧录方式”里点“在线升级”或“整板整刷”按钮。如果要清空板子，直接点“清除全部并恢复空白状态”，再点“确认清除全部”。</li>
+    <li>在“选择固件版本”里点选要刷的版本，再在“选择烧录方式”里点“在线升级”或“整板整刷”按钮（整板整刷会再弹一次确认）。页面会先下载固件并校验，校验通过后才弹出串口选择窗口。如果要清空板子，直接点“清除全部并恢复空白状态”，再点“确认清除全部”。</li>
     <li>用能传数据的线连接 T2CAN 和电脑或手机。如果认不到设备：按住启动键，点一下复位键，松开启动键，再刷新本页。</li>
-    <li>在弹窗里选择设备串口；如果点取消，本页会提示“未选择串口，烧录已取消”，不会弹出英文提示。</li>
+    <li>在弹窗里选择设备串口；如果点取消，本页会提示“未选择串口，操作已取消”，不会弹出英文提示。连接后页面会先核对芯片型号和闪存容量，确认是十六兆闪存的 ESP32-S3 才开始写入。</li>
     <li>等待写入完成，不要拔线。整板整刷写入内容较多，耗时会比在线升级长；完成后设备会自动重启。</li>
   </ol>
 
-  <h2>常见问题</h2>
-  <ul>
-    <li><b>在线升级和整板整刷怎么选：</b>已经正常用过旧版固件、只想换新版本时选“在线升级”，速度快且保留设置；空白板、新板、刷坏打不开或想彻底清空重来时选“整板整刷”。</li>
-    <li><b>苹果界面版和扩展功能版为什么找不到了：</b>这两个版本已经下架，不再提供下载。请改用“防重启补发 · 中文默认版”；如果之前刷过苹果界面版且页面异常，建议用“整板整刷”重新刷入并在首次启动时完成车辆配置。</li>
-    <li><b>点击后提示不支持：</b>请换电脑版谷歌浏览器或微软浏览器，并确认是通过加密网址打开本页。</li>
-    <li><b>找不到串口：</b>检查是不是只能充电的线；或者按住启动键，点一下复位键，松开启动键进入下载模式。</li>
-    <li><b>清除全部会怎样：</b>整片闪存都会被擦成空白，板子里不再有任何固件，连引导程序也没有，设备不能启动，不属于刷机失败。之后需要重新选择固件版本并做“整板整刷”才能恢复使用。</li>
-    <li><b>烧录中途失败：</b>关闭占用串口的程序，重新插线，再试一次。若仍失败，改用整板整刷。</li>
-  </ul>
+  <h2 id="faq">常见问题</h2>
+  <div class="faq">
+    <details>
+      <summary>在线升级和整板整刷怎么选？</summary>
+      <p>已经正常用过旧版固件、只想换新版本时选“在线升级”，速度快且保留设置；空白板、新板、刷坏打不开或想彻底清空重来时选“整板整刷”。</p>
+    </details>
+    <details>
+      <summary>串口选不到 / 弹窗里没有设备？</summary>
+      <p>依次检查：① 数据线是不是只能充电的线，换一根能传数据的线；② 换一个 USB 口，台式机优先用机箱后面的口，少用转接头和扩展坞；③ 串口被其他程序占用（串口工具、开发软件），先全部关掉；④ Windows 设备管理器里看有没有带感叹号的串口设备，有的话按板子说明装串口驱动；⑤ 还认不到时让板子进下载模式：按住启动键（BOOT），点一下复位键（RESET），松开启动键，再点烧录按钮选串口。</p>
+    </details>
+    <details>
+      <summary>选了串口但连接失败 / 一直连不上芯片？</summary>
+      <p>多半是板子没进下载模式或线不稳定：按住启动键（BOOT），点一下复位键（RESET），松开启动键后立刻重试；换短一点的数据线；关闭占用串口的程序。页面连接后会先核对芯片型号和闪存容量，不符会直接中止并说明检测到的是什么，不会误写。</p>
+    </details>
+    <details>
+      <summary>烧录中途失败或断电，怎么恢复？</summary>
+      <p>不要慌，板子一般刷不死：重新插线让板子进下载模式（按住 BOOT、点 RESET、松开 BOOT），直接用“整板整刷”重刷一遍即可；整刷仍失败时先“清除全部”，再整板整刷。在线升级中途断电也不会切到未写完的固件，重新在线升级或整刷都能恢复。</p>
+    </details>
+    <details>
+      <summary>页面提示不支持网页烧录？</summary>
+      <p>请换电脑版谷歌浏览器或微软浏览器，并确认是通过 HTTPS 加密网址打开本页；不支持时烧录按钮会被禁用，但固件仍可单独下载，也可用下方手动命令烧录。</p>
+    </details>
+    <details>
+      <summary>苹果界面版和扩展功能版为什么找不到了？</summary>
+      <p>这两个版本已经下架，不再提供下载。请改用“防重启补发 · 中文默认版”；如果之前刷过苹果界面版且页面异常，建议用“整板整刷”重新刷入并在首次启动时完成车辆配置。</p>
+    </details>
+    <details>
+      <summary>清除全部会怎样？</summary>
+      <p>整片闪存都会被擦成空白，板子里不再有任何固件，连引导程序也没有，设备不能启动，不属于刷机失败。之后需要重新选择固件版本并做“整板整刷”才能恢复使用。</p>
+    </details>
+    <details>
+      <summary>不用网页，手动用命令怎么烧录？</summary>
+      <p>先在上方单独下载固件包，电脑装好 esptool（<span class="hash">pip install esptool</span>），板子进下载模式后执行（串口名按实际改：Windows 如 COM3，macOS 如 /dev/tty.usbmodem101，Linux 如 /dev/ttyACM0）：</p>
+      <div class="cmd"># 整板整刷包（写到 0x0，会清空配置）
+esptool.py --chip esp32s3 --port COM3 write_flash 0x0 整板整刷包.bin
+
+# 在线升级包（先写应用区 0x10000，再写启动选择区 0xE000）
+esptool.py --chip esp32s3 --port COM3 write_flash 0x10000 在线升级包.bin 0xE000 otadata.bin
+
+# 清除全部
+esptool.py --chip esp32s3 --port COM3 erase_flash</div>
+      <p>注意：手动烧录不会帮你核对芯片和闪存容量，执行前请确认板子是十六兆闪存的 ESP32-S3。</p>
+    </details>
+  </div>
 
   <footer>本页使用开源网页烧录组件 · 固件仅用于对应硬件</footer>
 </div>
 
 <script type="module">
-import { ESPLoader, Transport } from 'https://fastly.jsdelivr.net/npm/esptool-js@0.7.0/bundle.js';
+// 烧录库懒加载：CDN 不可达时页面和固件下载仍可用，点烧录时再明确报错
+let ESPLoader = null;
+let Transport = null;
+async function loadEsptool() {
+  if (ESPLoader && Transport) return;
+  try {
+    const mod = await import('https://fastly.jsdelivr.net/npm/esptool-js@0.7.0/bundle.js');
+    ESPLoader = mod.ESPLoader;
+    Transport = mod.Transport;
+  } catch (_) {
+    const err = new Error('lib-load-failed');
+    err.code = 'lib-load-failed';
+    throw err;
+  }
+}
 
 const $ = (id) => document.getElementById(id);
 let versions = [];
 let selectedId = null;
 let busy = false;
+
+// 网页串口需要安全上下文（HTTPS 或 localhost）且浏览器支持 Web Serial / WebUSB
+const serialSupported = !!(navigator.serial || navigator.usb);
+const canFlash = serialSupported && window.isSecureContext;
 
 const els = {
   versionList: $('versionList'),
@@ -327,6 +474,10 @@ const els = {
   fullFile: $('fullFile'),
   btnOta: $('btnOta'),
   btnFull: $('btnFull'),
+  fullConfirm: $('fullConfirm'),
+  btnFullCancel: $('btnFullCancel'),
+  btnFullConfirm: $('btnFullConfirm'),
+  serialWarn: $('serialWarn'),
   btnErase: $('btnErase'),
   eraseConfirm: $('eraseConfirm'),
   btnEraseCancel: $('btnEraseCancel'),
@@ -335,7 +486,21 @@ const els = {
   statusText: $('statusText'),
   percentText: $('percentText'),
   barFill: $('barFill'),
+  faqHint: $('faqHint'),
+  doneGuide: $('doneGuide'),
+  logText: $('logText'),
+  btnCopyLog: $('btnCopyLog'),
 };
+
+// 操作日志：出问题时可展开复制，方便发给售后/群友排查
+const logLines = [];
+function addLog(text) {
+  const line = new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' ' + text;
+  if (logLines[logLines.length - 1] && logLines[logLines.length - 1].endsWith(' ' + text)) return;
+  logLines.push(line);
+  if (logLines.length > 200) logLines.splice(0, logLines.length - 200);
+  els.logText.textContent = logLines.join('\n');
+}
 
 function esc(value) {
   return String(value == null ? '' : value)
@@ -398,8 +563,8 @@ function renderSelected() {
   if (!v) return;
   els.selectedName.textContent = v.title;
   els.selectedCode.textContent = v.code || '';
-  els.otaFile.textContent = v.ota.filename + ' · ' + formatSize(v.ota.size);
-  els.fullFile.textContent = v.full.filename + ' · ' + formatSize(v.full.size);
+  els.otaFile.innerHTML = esc(v.ota.filename) + ' · <span class="nowrap">' + formatSize(v.ota.size) + '</span>';
+  els.fullFile.innerHTML = esc(v.full.filename) + ' · <span class="nowrap">' + formatSize(v.full.size) + '</span>';
   els.hashList.innerHTML = `
     <p class="hash">${esc(v.title)} · 在线升级包<br>${esc(v.ota.sha256)}</p>
     <p class="hash">${esc(v.title)} · 整板整刷包<br>${esc(v.full.sha256)}</p>
@@ -417,7 +582,10 @@ function renderSelected() {
 function selectVersion(id) {
   if (busy) return;
   if (!versions.some(v => v.id === id)) return;
+  els.fullConfirm.classList.add('hidden');
+  els.eraseConfirm.classList.add('hidden');
   selectedId = id;
+  try { localStorage.setItem('t2can-flasher-version', id); } catch (_) {}
   renderSelected();
   setStatus('已选择「' + getSelected().title + '」，请选择烧录方式', 0);
 }
@@ -429,14 +597,33 @@ function setStatus(text, percent, kind) {
   els.barFill.style.width = Math.max(0, Math.min(100, percent || 0)) + '%';
   els.statusBox.classList.toggle('error', kind === 'error');
   els.statusBox.classList.toggle('done', kind === 'done');
+  els.faqHint.classList.toggle('hidden', kind !== 'error');
+  if (kind !== 'done') els.doneGuide.classList.add('hidden');
+  addLog(text);
+}
+
+// 烧录完成后的明确下一步指引
+function showDoneGuide(mode) {
+  const items = mode === 'erase'
+    ? ['板子里现在没有任何固件，不能启动，属于正常状态。',
+       '要恢复使用：在上方选一个固件版本，点“整板整刷”重新刷入。']
+    : ['设备已自动重启，等十几秒让它启动完成。',
+       '用手机或电脑连接板子发出的 Wi-Fi，打开控制面板确认能正常进入。',
+       mode === 'full'
+         ? '整板整刷已清空配置：请在面板里重新完成车辆配置，再上车使用。'
+         : '在线升级保留了原有配置；如面板显示异常，再考虑整板整刷。'];
+  els.doneGuide.innerHTML = '<b>下一步：</b><ul>' + items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>';
+  els.doneGuide.classList.remove('hidden');
 }
 
 function setBusy(value) {
   busy = value;
-  els.btnOta.disabled = value || !selectedId;
-  els.btnFull.disabled = value || !selectedId;
-  els.btnErase.disabled = value;
-  els.btnEraseConfirm.disabled = value;
+  els.btnOta.disabled = value || !selectedId || !canFlash;
+  els.btnFull.disabled = value || !selectedId || !canFlash;
+  els.btnErase.disabled = value || !canFlash;
+  els.btnEraseConfirm.disabled = value || !canFlash;
+  els.btnFullConfirm.disabled = value || !canFlash;
+  els.btnFullCancel.disabled = value;
   els.btnEraseCancel.disabled = value;
   document.querySelectorAll('.version-card').forEach(el => {
     el.style.pointerEvents = value ? 'none' : '';
@@ -460,7 +647,7 @@ async function requestPort() {
     return await navigator.serial.requestPort();
   }
   if (navigator.usb) {
-    const mod = await import('https://fastly.jsdelivr.net/npm/esptool-js@10.5.2/dist/web/index-rScOpSrP.js');
+    const mod = await import('https://fastly.jsdelivr.net/npm/esp-web-tools@10.5.2/dist/web/index-rScOpSrP.js');
     return await mod.i.requestUsbSerialPort();
   }
   const err = new Error('unsupported');
@@ -469,10 +656,113 @@ async function requestPort() {
 }
 
 async function fetchBytes(url, label) {
-  setStatus('正在下载' + label + '…', 3);
+  setStatus('正在下载' + label + '…', 1);
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error('fetch failed: ' + res.status);
-  return new Uint8Array(await res.arrayBuffer());
+  const total = Number(res.headers.get('content-length')) || 0;
+  if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    setStatus('正在下载' + label + '…', 1 + Math.round((received / total) * 4));
+  }
+  const data = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.length; }
+  return data;
+}
+
+function codedError(code) {
+  const err = new Error(code);
+  err.code = code;
+  return err;
+}
+
+async function sha256Hex(bytes) {
+  if (!window.crypto || !crypto.subtle) throw codedError('no-crypto');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// 下载固件并校验大小与 SHA-256，全部通过才允许进入连接/写入
+async function fetchFirmware(file, label) {
+  const data = await fetchBytes(file.path, label);
+  if (data.length !== file.size) throw codedError('size-mismatch');
+  setStatus('正在校验' + label + '…', 5);
+  const hex = await sha256Hex(data);
+  if (hex !== String(file.sha256).toLowerCase()) throw codedError('sha-mismatch');
+  return data;
+}
+
+async function fetchOtadata() {
+  const data = await fetchBytes('firmware/otadata.bin', '启动选择区');
+  if (data.length !== 8192) throw codedError('size-mismatch');
+  return data;
+}
+
+// 连接芯片并核对型号与闪存容量，不符直接中止，绝不进入写入
+async function connectAndVerify() {
+  await loadEsptool();
+  setStatus('请在弹出的窗口里选择设备串口…', 6);
+  const port = await requestPort();
+  setStatus('已选择串口，正在连接芯片…', 7);
+  const transport = new Transport(port, true);
+  const silentTerminal = { clean() {}, writeLine() {}, write() {} };
+  const loader = new ESPLoader({
+    transport,
+    baudrate: 115200,
+    romBaudrate: 115200,
+    terminal: silentTerminal,
+    debugLogging: false,
+  });
+  try {
+    const chipDesc = String(await loader.main() || '');
+    if (!/ESP32-S3/i.test(chipDesc)) {
+      const err = codedError('chip-mismatch');
+      err.chipDesc = chipDesc || '未知芯片';
+      throw err;
+    }
+    let flashSize = null;
+    try { flashSize = await loader.detectFlashSize(); } catch (_) {}
+    if (flashSize && flashSize !== '16MB') {
+      const err = codedError('flash-mismatch');
+      err.flashSize = flashSize;
+      throw err;
+    }
+    return { transport, loader, chipDesc };
+  } catch (err) {
+    try { await transport.disconnect(); } catch (_) {}
+    throw err;
+  }
+}
+
+function reportError(err) {
+  if (isCancelError(err)) {
+    setStatus('未选择串口，操作已取消。', 0, 'error');
+  } else if (err && err.code === 'chip-mismatch') {
+    setStatus('检测到的芯片是「' + err.chipDesc + '」，不是 ESP32-S3，已中止，未写入任何内容。请确认连接的是 T2CAN 主板。', 0, 'error');
+  } else if (err && err.code === 'flash-mismatch') {
+    setStatus('检测到的闪存容量是 ' + err.flashSize + '，不是十六兆字节，已中止，未写入任何内容。本页固件只适用于十六兆闪存的 T2CAN 主板。', 0, 'error');
+  } else if (err && err.code === 'sha-mismatch') {
+    setStatus('下载到的固件校验值（SHA-256）与清单不一致，文件可能损坏或被替换，已中止。请重新下载后再试。', 0, 'error');
+  } else if (err && err.code === 'size-mismatch') {
+    setStatus('下载到的固件文件大小不正确，已中止。请检查网络后重新下载，或直接使用整板整刷。', 0, 'error');
+  } else if (err && err.code === 'no-crypto') {
+    setStatus('当前页面无法做固件校验（需要 HTTPS 加密连接），已中止。请通过 HTTPS 地址打开本页。', 0, 'error');
+  } else if (err && err.code === 'lib-load-failed') {
+    setStatus('烧录组件加载失败（网络问题），已中止。请检查网络后刷新页面重试；固件仍可在下方单独下载。', 0, 'error');
+  } else if (err && err.name === 'NotSupportedError') {
+    setStatus('当前浏览器不支持网页烧录，请换电脑版谷歌浏览器或微软浏览器。', 0, 'error');
+  } else if (err && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
+    setStatus('无法打开串口，可能被其他程序占用。请关闭串口工具后重试。', 0, 'error');
+  } else {
+    setStatus('操作失败。请确认数据线能传数据、串口未被占用，并让设备进入下载模式后重试。', 0, 'error');
+  }
 }
 
 async function startFlash(mode) {
@@ -480,87 +770,54 @@ async function startFlash(mode) {
   const v = getSelected();
   if (!v) { setStatus('请先选择固件版本。', 0, 'error'); return; }
   const modeLabel = mode === 'full' ? '整板整刷' : '在线升级';
+  els.fullConfirm.classList.add('hidden');
+  els.eraseConfirm.classList.add('hidden');
   setBusy(true);
   let transport = null;
   try {
-    setStatus('请在弹出的窗口里选择设备串口…', 0);
-    const port = await requestPort();
-
-    setStatus('已选择串口，正在连接芯片…', 2);
-    transport = new Transport(port, true);
-    const silentTerminal = { clean() {}, writeLine() {}, write() {} };
-    const loader = new ESPLoader({
-      transport,
-      baudrate: 115200,
-      romBaudrate: 115200,
-      terminal: silentTerminal,
-      debugLogging: false,
-    });
-
-    await loader.main();
-    setStatus('已连接芯片，正在准备「' + v.title + '」…', 4);
-
+    // 先下载并校验固件，全部通过后再让用户选串口，避免占着串口等下载
+    let fileArray;
     if (mode === 'full') {
-      const data = await fetchBytes(v.full.path, '整板整刷包');
-      if (data.length !== v.full.size) throw new Error('固件大小不一致');
-      setStatus('正在整片擦除闪存…', 6);
-      await loader.writeFlash({
-        fileArray: [{ data, address: 0 }],
-        flashMode: 'keep',
-        flashFreq: 'keep',
-        flashSize: '16MB',
-        eraseAll: true,
-        compress: true,
-        reportProgress: (_idx, written, total) => {
-          const pct = 6 + Math.round((written / total) * 88);
-          setStatus('正在整板整刷「' + v.title + '」…', pct);
-        },
-      });
+      const data = await fetchFirmware(v.full, '整板整刷包');
+      fileArray = [{ data, address: 0 }];
     } else {
-      const [ota, boot] = await Promise.all([
-        fetchBytes(v.ota.path, '在线升级包'),
-        fetch('firmware/otadata.bin', { cache: 'no-store' }).then(r => {
-          if (!r.ok) throw new Error('fetch otadata failed');
-          return r.arrayBuffer();
-        }).then(buf => new Uint8Array(buf)),
-      ]);
-      if (ota.length !== v.ota.size) throw new Error('升级包大小不一致');
-      if (boot.length !== 8192) throw new Error('启动选择区大小不一致');
-      const totalBytes = ota.length + boot.length;
-      setStatus('正在在线升级「' + v.title + '」…', 6);
-      await loader.writeFlash({
-        fileArray: [
-          { data: boot, address: 0xE000 },
-          { data: ota, address: 0x10000 },
-        ],
-        flashMode: 'keep',
-        flashFreq: 'keep',
-        flashSize: '16MB',
-        eraseAll: false,
-        compress: true,
-        reportProgress: (idx, written, _totalFile) => {
-          const done = (idx === 0 ? 0 : boot.length) + written;
-          const pct = 6 + Math.round((done / totalBytes) * 88);
-          setStatus('正在在线升级「' + v.title + '」…', pct);
-        },
-      });
+      const ota = await fetchFirmware(v.ota, '在线升级包');
+      const boot = await fetchOtadata();
+      // 先写应用固件，最后才写启动选择区：中途断电也不会切到未写完的固件
+      fileArray = [
+        { data: ota, address: 0x10000 },
+        { data: boot, address: 0xE000 },
+      ];
     }
+    setStatus('固件已下载并校验通过。', 6);
+
+    const conn = await connectAndVerify();
+    transport = conn.transport;
+    const loader = conn.loader;
+    setStatus('已连接 ' + conn.chipDesc + '，正在' + modeLabel + '「' + v.title + '」…', 8);
+
+    const totalBytes = fileArray.reduce((sum, f) => sum + f.data.length, 0);
+    const doneBefore = fileArray.map((_, i) =>
+      fileArray.slice(0, i).reduce((sum, f) => sum + f.data.length, 0));
+    await loader.writeFlash({
+      fileArray,
+      flashMode: 'keep',
+      flashFreq: 'keep',
+      flashSize: '16MB',
+      eraseAll: mode === 'full',
+      compress: true,
+      reportProgress: (idx, written) => {
+        const pct = 8 + Math.round(((doneBefore[idx] + written) / totalBytes) * 88);
+        setStatus('正在' + modeLabel + '「' + v.title + '」…', pct);
+      },
+    });
 
     setStatus('写入完成，正在重启设备…', 99);
     try { await loader.after(); } catch (_) {}
     setStatus('「' + v.title + '」' + modeLabel + '完成，设备已经重启。', 100, 'done');
+    showDoneGuide(mode);
   } catch (err) {
-    if (isCancelError(err)) {
-      setStatus('未选择串口，烧录已取消。', 0, 'error');
-    } else if (err && err.name === 'NotSupportedError') {
-      setStatus('当前浏览器不支持网页烧录，请换电脑版谷歌浏览器或微软浏览器。', 0, 'error');
-    } else if (err && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
-      setStatus('无法打开串口，可能被其他程序占用。请关闭串口工具后重试。', 0, 'error');
-    } else if (err && /大小不一致/.test(String(err.message || ''))) {
-      setStatus('下载到的固件文件大小不正确，请刷新页面后重试，或直接使用整板整刷。', 0, 'error');
-    } else {
-      setStatus('烧录失败。请确认数据线能传数据、串口未被占用，并让设备进入下载模式后重试。', 0, 'error');
-    }
+    reportError(err);
   } finally {
     if (transport) { try { await transport.disconnect(); } catch (_) {} }
     setBusy(false);
@@ -570,66 +827,104 @@ async function startFlash(mode) {
 async function startErase() {
   if (busy) return;
   els.eraseConfirm.classList.add('hidden');
+  els.fullConfirm.classList.add('hidden');
   setBusy(true);
   let transport = null;
   try {
-    setStatus('请在弹出的窗口里选择设备串口…', 0);
-    const port = await requestPort();
-
-    setStatus('已选择串口，正在连接芯片…', 2);
-    transport = new Transport(port, true);
-    const silentTerminal = { clean() {}, writeLine() {}, write() {} };
-    const loader = new ESPLoader({
-      transport,
-      baudrate: 115200,
-      romBaudrate: 115200,
-      terminal: silentTerminal,
-      debugLogging: false,
-    });
-
-    await loader.main();
-    setStatus('已连接芯片，正在清除整片闪存，请勿断电…', 30);
+    const conn = await connectAndVerify();
+    transport = conn.transport;
+    const loader = conn.loader;
+    setStatus('已连接 ' + conn.chipDesc + '，正在清除整片闪存，请勿断电…', 30);
     els.barFill.classList.add('indeterminate');
     await loader.eraseFlash();
 
     setStatus('全部清空完成，正在重启设备…', 99);
     try { await loader.after(); } catch (_) {}
     setStatus('清除全部完成，设备已经重启。当前板子里没有固件，请重新整板整刷。', 100, 'done');
+    showDoneGuide('erase');
   } catch (err) {
-    if (isCancelError(err)) {
-      setStatus('未选择串口，烧录已取消。', 0, 'error');
-    } else if (err && err.name === 'NotSupportedError') {
-      setStatus('当前浏览器不支持网页烧录，请换电脑版谷歌浏览器或微软浏览器。', 0, 'error');
-    } else if (err && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
-      setStatus('无法打开串口，可能被其他程序占用。请关闭串口工具后重试。', 0, 'error');
-    } else {
-      setStatus('清除失败。请确认数据线能传数据、串口未被占用，并让设备进入下载模式后重试。', 0, 'error');
-    }
+    reportError(err);
   } finally {
     if (transport) { try { await transport.disconnect(); } catch (_) {} }
     setBusy(false);
   }
 }
 
+function validFirmwareFile(f) {
+  return !!f
+    && typeof f.path === 'string' && f.path.length > 0
+    && typeof f.filename === 'string' && f.filename.length > 0
+    && Number(f.size) > 0
+    && /^[0-9a-f]{64}$/i.test(String(f.sha256 || ''));
+}
+
+// 跳过字段缺失或 ID 重复的坏条目，避免整页渲染异常
+function validateVersions(list) {
+  const seen = new Set();
+  const out = [];
+  for (const v of Array.isArray(list) ? list : []) {
+    if (!v || typeof v.id !== 'string' || !v.id || seen.has(v.id)) continue;
+    if (typeof v.title !== 'string' || !v.title) continue;
+    if (!validFirmwareFile(v.ota) || !validFirmwareFile(v.full)) continue;
+    seen.add(v.id);
+    out.push(v);
+  }
+  return out;
+}
+
+function showSerialWarning() {
+  if (canFlash) return;
+  els.serialWarn.innerHTML = !window.isSecureContext
+    ? '<b>当前页面不是加密连接，无法网页烧录。</b>请通过 HTTPS 地址打开本页，并使用电脑版谷歌浏览器或微软浏览器。固件文件仍可在下方单独下载。'
+    : '<b>当前浏览器不支持网页串口，无法在线烧录。</b>请换电脑版谷歌浏览器或微软浏览器，并通过 HTTPS 地址打开本页；安卓手机请用支持外接数据线的浏览器。固件文件仍可在下方单独下载。';
+  els.serialWarn.classList.remove('hidden');
+}
+
 async function init() {
+  showSerialWarning();
   try {
     const res = await fetch('firmware-manifest.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('manifest http ' + res.status);
     const manifest = await res.json();
-    versions = Array.isArray(manifest.versions) ? manifest.versions : [];
+    versions = validateVersions(manifest.versions);
     if (!versions.length) throw new Error('empty');
-    selectedId = versions[0].id;
+    // 记住上次选择的版本；首次访问或上次版本已下架时默认选推荐版
+    let remembered = null;
+    try { remembered = localStorage.getItem('t2can-flasher-version'); } catch (_) {}
+    const recommended = versions.find(v => v.tag === '推荐');
+    selectedId = (versions.find(v => v.id === remembered) || recommended || versions[0]).id;
     renderVersions();
     renderDownloads();
     renderSelected();
     setBusy(false);
-    setStatus('已选择「' + getSelected().title + '」，请选择烧录方式', 0);
+    setStatus(canFlash
+      ? '已选择「' + getSelected().title + '」，请选择烧录方式'
+      : '当前浏览器不支持网页烧录，请换用支持的浏览器后打开本页。', 0, canFlash ? undefined : 'error');
   } catch (err) {
-    els.versionList.innerHTML = '<div class="load-error">固件版本列表读取失败，请刷新页面重试。</div>';
-    els.downloadList.innerHTML = '<div class="load-error">固件文件列表读取失败，请刷新页面重试。</div>';
-    setStatus('固件列表加载失败，请刷新页面重试。', 0, 'error');
+    const reloadBtn = '<button type="button" class="reload-btn">重新加载</button>';
+    const manualFallback = `
+      <details>
+        <summary>一直加载不出来？可以手动用命令烧录</summary>
+        <p style="margin:8px 0 2px;">先确认网络后点“重新加载”；仍不行时，可从固件发布处拿到固件包后手动烧录。电脑装好 esptool（pip install esptool），板子进下载模式（按住 BOOT、点 RESET、松开 BOOT）后执行，串口名按实际改（Windows 如 COM3，macOS 如 /dev/tty.usbmodem101，Linux 如 /dev/ttyACM0）：</p>
+        <div class="cmd"># 整板整刷包（写到 0x0，会清空配置）
+esptool.py --chip esp32s3 --port COM3 write_flash 0x0 整板整刷包.bin
+
+# 在线升级包（先写应用区 0x10000，再写启动选择区 0xE000）
+esptool.py --chip esp32s3 --port COM3 write_flash 0x10000 在线升级包.bin 0xE000 otadata.bin
+
+# 清除全部
+esptool.py --chip esp32s3 --port COM3 erase_flash</div>
+        <p style="margin:2px 0;">手动烧录不会核对芯片和闪存容量，执行前请确认板子是十六兆闪存的 ESP32-S3。</p>
+      </details>`;
+    els.versionList.innerHTML = '<div class="load-error">固件版本列表读取失败，请检查网络后重试。' + reloadBtn + manualFallback + '</div>';
+    els.downloadList.innerHTML = '<div class="load-error">固件文件列表读取失败，请检查网络后重试。' + reloadBtn + '</div>';
+    setStatus('固件列表加载失败，请检查网络后点“重新加载”。', 0, 'error');
   }
 }
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.reload-btn')) init();
+});
 
 els.versionList.addEventListener('click', (e) => {
   const card = e.target.closest('.version-card');
@@ -643,9 +938,20 @@ els.versionList.addEventListener('keydown', (e) => {
   selectVersion(card.dataset.id);
 });
 els.btnOta.addEventListener('click', () => startFlash('ota'));
-els.btnFull.addEventListener('click', () => startFlash('full'));
+els.btnFull.addEventListener('click', () => {
+  if (busy) return;
+  els.eraseConfirm.classList.add('hidden');
+  els.fullConfirm.classList.remove('hidden');
+  els.btnFullConfirm.focus();
+});
+els.btnFullCancel.addEventListener('click', () => {
+  if (busy) return;
+  els.fullConfirm.classList.add('hidden');
+});
+els.btnFullConfirm.addEventListener('click', () => startFlash('full'));
 els.btnErase.addEventListener('click', () => {
   if (busy) return;
+  els.fullConfirm.classList.add('hidden');
   els.eraseConfirm.classList.remove('hidden');
   els.btnEraseConfirm.focus();
 });
@@ -654,6 +960,16 @@ els.btnEraseCancel.addEventListener('click', () => {
   els.eraseConfirm.classList.add('hidden');
 });
 els.btnEraseConfirm.addEventListener('click', () => startErase());
+els.btnCopyLog.addEventListener('click', async () => {
+  const text = logLines.join('\n') || '暂无日志。';
+  try {
+    await navigator.clipboard.writeText(text);
+    els.btnCopyLog.textContent = '已复制';
+  } catch (_) {
+    els.btnCopyLog.textContent = '复制失败，请手动选中日志复制';
+  }
+  setTimeout(() => { els.btnCopyLog.textContent = '复制日志'; }, 2000);
+});
 
 init();
 </script>
