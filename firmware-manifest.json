@@ -61,6 +61,33 @@
         "sha256": "81f29689ff038ce495fbc8eb03219b2f78d0a6325d50916e3dced46f3fb2cb7a",
         "url": "https://aka.doubaocdn.com/s/BOcJbxfWSl"
       }
+    },
+    {
+      "id": "no-reboot-v3.30.3-zh",
+      "title": "防重启初代 v3.30.3（中文）",
+      "short": "防重启初代版",
+      "tag": "初代版",
+      "code": "v3.30.3 · 防重启初代 · 中文",
+      "summary": "防重启功能初代版本，中文界面；新装建议优先选推荐版，老用户回退或对照测试可用这一版。",
+      "updates": [
+        "防重启初代实现，中文界面。",
+        "保留作回退与对照测试；日常使用建议选「防重启补发 · 中文默认版」。"
+      ],
+      "note": "这是防重启的初代版本，功能早于防重启补发版；除非需要回退，一般请选择推荐版。",
+      "ota": {
+        "path": "firmware/T2CAN-no-reboot-v3.30.3-zh-ota.bin",
+        "filename": "防重启初代v3.30.3-在线升级.bin",
+        "size": 1585120,
+        "sha256": "52590520c91fe79ef1f9c8f2dd66d234c6df256c11949a80c5efb9182e33ccf4",
+        "url": "https://795795.github.io/t2can-web-flasher/firmware/T2CAN-no-reboot-v3.30.3-zh-ota.bin"
+      },
+      "full": {
+        "path": "firmware/T2CAN-no-reboot-v3.30.3-zh-full.bin",
+        "filename": "防重启初代v3.30.3-整板整刷-16MB.bin",
+        "size": 16777216,
+        "sha256": "5fdcf2ed3e0c8b961546862910880ef476e4332c72ef2cca2d535ff7aeab66cf",
+        "url": "https://795795.github.io/t2can-web-flasher/firmware/T2CAN-no-reboot-v3.30.3-zh-full.bin"
+      }
     }
   ]
 }
